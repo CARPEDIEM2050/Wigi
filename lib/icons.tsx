@@ -1,0 +1,87 @@
+import type { LucideIcon } from "lucide-react";
+import {
+  Bath,
+  BedDouble,
+  Bike,
+  Book,
+  Camera,
+  Carrot,
+  CheckCircle2,
+  Clapperboard,
+  Coffee,
+  Dumbbell,
+  Droplet,
+  Flame,
+  Flower2,
+  Footprints,
+  Gift,
+  Heart,
+  House,
+  Laptop,
+  Leaf,
+  MoonStar,
+  Music,
+  Paintbrush,
+  Pencil,
+  PersonStanding,
+  Phone,
+  Pill,
+  Sparkles,
+  Star,
+  Sun,
+  Target,
+  Ticket,
+  Utensils,
+  Waves,
+  StretchHorizontal,
+} from "lucide-react";
+import type { HabitIconId } from "./types";
+
+export const ICON_MAP: Record<HabitIconId, LucideIcon> = {
+  walk: PersonStanding,
+  run: Footprints,
+  dumbbell: Dumbbell,
+  yoga: StretchHorizontal,
+  bike: Bike,
+  swim: Waves,
+  lotus: Flower2,
+  leaf: Leaf,
+  moon: MoonStar,
+  bed: BedDouble,
+  droplet: Droplet,
+  coffee: Coffee,
+  utensils: Utensils,
+  carrot: Carrot,
+  book: Book,
+  pencil: Pencil,
+  music: Music,
+  paintbrush: Paintbrush,
+  camera: Camera,
+  heart: Heart,
+  pill: Pill,
+  sun: Sun,
+  flame: Flame,
+  sparkles: Sparkles,
+  star: Star,
+  check: CheckCircle2,
+  target: Target,
+  laptop: Laptop,
+  phone: Phone,
+  house: House,
+  gift: Gift,
+  clapperboard: Clapperboard,
+  bath: Bath,
+  ticket: Ticket,
+  shoe: Footprints,
+};
+
+export function HabitGlyph({
+  id,
+  className,
+}: {
+  id: HabitIconId;
+  className?: string;
+}) {
+  const Icon = ICON_MAP[id] ?? Sparkles;
+  return <Icon className={className} strokeWidth={1.75} />;
+}
