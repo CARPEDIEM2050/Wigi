@@ -18,7 +18,7 @@
                BlueprintIdentifier = "BE4188792F91B4F0006126D6"
                BuildableName = "Kado.app"
                BlueprintName = "Kado"
-               ReferencedContainer = "container:Kado.xcodeproj">
+               ReferencedContainer = "container:Wigi.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -37,7 +37,7 @@
                BlueprintIdentifier = "BE4188862F91B4F2006126D6"
                BuildableName = "KadoTests.xctest"
                BlueprintName = "KadoTests"
-               ReferencedContainer = "container:Kado.xcodeproj">
+               ReferencedContainer = "container:Wigi.xcodeproj">
             </BuildableReference>
          </TestableReference>
          <TestableReference
@@ -47,7 +47,7 @@
                BlueprintIdentifier = "BEC0DE0130000001000000A1"
                BuildableName = "KadoUITests.xctest"
                BlueprintName = "KadoUITests"
-               ReferencedContainer = "container:Kado.xcodeproj">
+               ReferencedContainer = "container:Wigi.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -70,7 +70,7 @@
             BlueprintIdentifier = "BE4188792F91B4F0006126D6"
             BuildableName = "Kado.app"
             BlueprintName = "Kado"
-            ReferencedContainer = "container:Kado.xcodeproj">
+            ReferencedContainer = "container:Wigi.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
       <StoreKitConfigurationFileReference
@@ -90,7 +90,7 @@
             BlueprintIdentifier = "BE4188792F91B4F0006126D6"
             BuildableName = "Kado.app"
             BlueprintName = "Kado"
-            ReferencedContainer = "container:Kado.xcodeproj">
+            ReferencedContainer = "container:Wigi.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

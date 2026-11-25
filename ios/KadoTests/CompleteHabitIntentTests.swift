@@ -155,7 +155,7 @@ struct CompleteHabitIntentTests {
     func dialogOpensApp() {
         let dialog = CompleteHabitIntent.dialog(for: .opensApp, habitName: "Water")
         #expect(String(describing: dialog).contains("Water"))
-        #expect(String(describing: dialog).contains("Kadō"))
+        #expect(String(describing: dialog).contains("WIGI"))
     }
 
     @Test("Unknown habit ID throws habitNotFound")

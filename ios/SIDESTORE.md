@@ -1,8 +1,8 @@
-# 装到自己的 iPhone（免费 Apple 账号 + SideStore）
+# 把 WIGI 装到自己的 iPhone（免费 Apple 账号 + SideStore）
 
-这是 Kadō 的 SwiftUI 原工程，加上了打卡币、自定义币值和奖池。界面和手势仍是原 app，不是网页重做。
+WIGI 是习惯打卡 app。界面和手势来自 [Kadō](https://github.com/scastiel/kado)（MIT，Sébastien Castiel），另外加了打卡币、自定义币值和奖池。
 
-代码基于 [Kadō](https://github.com/scastiel/kado)（MIT，Sébastien Castiel）。商店名不要用 Kadō；自己用无所谓。
+主屏幕上的名字是 **WIGI**。工程入口是 `ios/Wigi.xcodeproj`，不要和原版 Kadō 搞混。
 
 免费账号装上的 app **大约 7 天会打不开**。SideStore 用来在手机上点一下续期，不必每周打开 Xcode 重装。这不是 Apple 官方能力，7 天限制本身消不掉。
 
@@ -19,21 +19,20 @@
 
 1. iPhone：**设置 → 隐私与安全性 → 开发者模式**，打开后重启。
 2. 按 SideStore 文档完成安装（电脑只在这一次需要）。
-3. 在 Mac 上打开 `ios/Kado.xcodeproj`。
-4. 顶部 Scheme 选 **Kado**，目标选你的 iPhone。
+3. 在 Mac 上打开 `ios/Wigi.xcodeproj`。
+4. 顶部 Scheme 选 **Wigi**，目标选你的 iPhone。
 5. Xcode 登录你的 Apple 账号：**Settings → Accounts**。Signing 里 Team 选 **Personal Team**（不要填别人的付费 Team）。
 6. 若 Bundle ID `app.wigi.habits` 被占用，改成你自己的，例如 `com.你的名字.wigi`。
 7. 插上 iPhone，点 Run。第一次会提示「不受信任的开发者」，在 iPhone 的 **设置 → 通用 → VPN 与设备管理** 里信任。
 
 能打开之后，用 SideStore 导入同一个 app，以后续期走 SideStore，不要和 Xcode 来回各装一遍。
 
-把 Xcode 编出来的 `.app` 打成 ipa 的一种做法：
+把 Xcode 编出来的 app 打成 ipa 的一种做法：
 
 ```bash
 cd ios
 # 用 Xcode 先成功 Run 到真机一次，确认签名没问题
-# 然后在 Products 里找到 Kado.app，或：
-xcodebuild -scheme Kado -configuration Release \
+xcodebuild -scheme Wigi -configuration Release \
   -destination 'generic/platform=iOS' \
   -allowProvisioningUpdates
 ```
@@ -44,7 +43,7 @@ xcodebuild -scheme Kado -configuration Release \
 
 打开 SideStore（并连上它要求的本地 VPN），在 My Apps 里点天数，或等它后台续期。不要拖过 7 天。如果 SideStore 自己过期了，需要再连一次电脑按文档恢复。
 
-## 这个 fork 相对原版改了什么
+## WIGI 相对原版 Kadō 改了什么
 
 - 关掉了 iCloud / 推送 / App Group，方便免费账号签名。小组件可能没有数据，可忽略。
 - 新建习惯可填写「完成一次多少币」，不限 1/4/8/16。

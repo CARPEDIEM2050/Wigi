@@ -61,6 +61,6 @@ public struct GetHabitStatsIntent: AppIntent {
     /// either archived, deleted, or the app has never built a
     /// snapshot yet (fresh install, Siri fired first).
     public static func missingHabitDialog(habitName: String) -> IntentDialog {
-        IntentDialog("\(habitName) isn't in Kadō — open the app to set it up first.")
+        IntentDialog("\(habitName) isn't in WIGI — open the app to set it up first.")
     }
 }

@@ -5,8 +5,8 @@ struct SupportSection: View {
     var body: some View {
         Section {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Personal Kadō fork")
-                Text("Based on Kadō (MIT, Sébastien Castiel). Sideload with a free Apple ID; refresh with SideStore before the 7-day profile expires.")
+                Text("WIGI")
+                Text("Habit tracker based on Kadō (MIT, Sébastien Castiel). Data stays on this iPhone. Refresh with SideStore before 7 days.")
                     .font(.footnote)
                     .foregroundStyle(Color.kadoForegroundSecondary)
                     .fixedSize(horizontal: false, vertical: true)

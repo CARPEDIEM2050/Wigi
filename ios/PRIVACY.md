@@ -1,6 +1,6 @@
 # Privacy
 
-This fork of Kadō does not collect any personal data.
+WIGI does not collect any personal data.
 
 Habits, completions, coins, rewards, reminders, and settings are stored
 only on this iPhone (SwiftData). iCloud, App Groups, and push

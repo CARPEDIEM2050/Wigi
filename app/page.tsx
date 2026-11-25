@@ -9,7 +9,7 @@ export default function Home() {
     <Suspense
       fallback={
         <div className="flex min-h-dvh items-center justify-center bg-background">
-          <p className="font-display text-[36px] tracking-[-0.4px]">Kadō</p>
+          <p className="font-display text-[36px] tracking-[-0.4px]">WIGI</p>
         </div>
       }
     >

@@ -47,8 +47,8 @@ SIM_NAME  ?= Kado $(notdir $(CURDIR))
 WORKERS   ?= 3
 PARALLEL  := -parallel-testing-enabled YES -maximum-parallel-testing-workers $(WORKERS)
 
-SCHEME      := Kado
-PROJECT     := Kado.xcodeproj
+SCHEME      := Wigi
+PROJECT     := Wigi.xcodeproj
 BUNDLE_ID   := app.wigi.habits
 DERIVED     := build
 DESTINATION := platform=iOS Simulator,name=$(SIM_NAME)

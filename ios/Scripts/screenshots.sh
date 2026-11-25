@@ -44,8 +44,8 @@ CAPTIONS="docs/app-store/captions.json"
 # Whether to also refresh the marketing site's copies on the way out. `--no-site` clears it,
 # for a partial run whose captures shouldn't reach getkado.app yet.
 SITE="yes"
-PROJECT="Kado.xcodeproj"
-SCHEME="Kado"
+PROJECT="Wigi.xcodeproj"
+SCHEME="Wigi"
 DERIVED="build"
 # A name of its own, and one per worktree: `make e2e` in another worktree must not find itself
 # sharing a device with a run that is busy pinning its clock to 9:41.

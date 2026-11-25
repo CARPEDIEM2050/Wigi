@@ -102,7 +102,7 @@ public struct CompleteHabitIntent: AppIntent {
         case .toggledOff:
             return IntentDialog("Unmarked \(habitName).")
         case .opensApp:
-            return IntentDialog("\(habitName) needs a value — opening Kadō.")
+            return IntentDialog("\(habitName) needs a value — opening WIGI.")
         }
     }
 

@@ -36,9 +36,8 @@ export function AppShell() {
     return (
       <div className="flex min-h-dvh flex-col items-center justify-center bg-background">
         <p className="font-display text-[36px] tracking-[-0.4px] text-foreground">
-          Kadō
+          WIGI
         </p>
-        <p className="mt-2 text-[13px] text-muted-foreground">稼働</p>
       </div>
     );
   }

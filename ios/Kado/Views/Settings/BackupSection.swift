@@ -220,7 +220,7 @@ private struct ImportConfirmSheet: View {
                     Text("Imported habits and completions will merge with your current data by matching IDs. Nothing will be deleted.")
                 }
             }
-            .navigationTitle("Import Kadō backup")
+            .navigationTitle("Import WIGI backup")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -317,10 +317,10 @@ private enum ImportFailure {
 
     var title: LocalizedStringKey {
         switch self {
-        case .invalidJSON: return "Not a Kadō backup"
-        case .invalidCSV: return "Not a Kadō CSV export"
+        case .invalidJSON: return "Not a WIGI backup"
+        case .invalidCSV: return "Not a WIGI CSV export"
         case .malformedRow: return "Malformed row"
-        case .unsupportedVersion: return "Newer Kadō version"
+        case .unsupportedVersion: return "Newer WIGI version"
         case .readFailed: return "Couldn't read file"
         }
     }
@@ -328,13 +328,13 @@ private enum ImportFailure {
     var message: LocalizedStringKey {
         switch self {
         case .invalidJSON:
-            return "The file couldn't be decoded as a Kadō backup."
+            return "The file couldn't be decoded as a WIGI backup."
         case .invalidCSV:
-            return "The file couldn't be read as a Kadō CSV export. Check that its header row is intact."
+            return "The file couldn't be read as a WIGI CSV export. Check that its header row is intact."
         case .malformedRow(let line):
             return "Line \(line) doesn't have the expected number of columns."
         case .unsupportedVersion:
-            return "This backup was created by a newer Kadō version. Update Kadō to import."
+            return "This backup was created by a newer WIGI version. Update WIGI to import."
         case .readFailed:
             return "The file couldn't be read. Try a different file."
         }

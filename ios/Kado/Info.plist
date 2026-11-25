@@ -3,12 +3,16 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleSpokenName</key>
-	<string>Kado</string>
+	<string>WIGI</string>
 	<key>INAlternativeAppNames</key>
 	<array>
 		<dict>
 			<key>INAlternativeAppName</key>
-			<string>Kado</string>
+			<string>WIGI</string>
+		</dict>
+		<dict>
+			<key>INAlternativeAppName</key>
+			<string>Wigi</string>
 		</dict>
 	</array>
 </dict>

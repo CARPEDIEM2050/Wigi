@@ -19,7 +19,7 @@
                BlueprintIdentifier = "BE58C75C2F940AAF0020146E"
                BuildableName = "KadoWidgetsExtension.appex"
                BlueprintName = "KadoWidgetsExtension"
-               ReferencedContainer = "container:Kado.xcodeproj">
+               ReferencedContainer = "container:Wigi.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
          <BuildActionEntry
@@ -33,7 +33,7 @@
                BlueprintIdentifier = "BE4188792F91B4F0006126D6"
                BuildableName = "Kado.app"
                BlueprintName = "Kado"
-               ReferencedContainer = "container:Kado.xcodeproj">
+               ReferencedContainer = "container:Wigi.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -65,7 +65,7 @@
             BlueprintIdentifier = "BE4188792F91B4F0006126D6"
             BuildableName = "Kado.app"
             BlueprintName = "Kado"
-            ReferencedContainer = "container:Kado.xcodeproj">
+            ReferencedContainer = "container:Wigi.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
       <EnvironmentVariables>
@@ -101,7 +101,7 @@
             BlueprintIdentifier = "BE4188792F91B4F0006126D6"
             BuildableName = "Kado.app"
             BlueprintName = "Kado"
-            ReferencedContainer = "container:Kado.xcodeproj">
+            ReferencedContainer = "container:Wigi.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

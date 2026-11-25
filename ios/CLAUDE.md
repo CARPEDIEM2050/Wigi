@@ -979,7 +979,7 @@ where you still open Xcode:
      **pinned OS version** (the MCP tool sends `OS:latest`, which
      xcodebuild can't always match even when the SDK is present):
      ```
-     xcodebuild -project Kado.xcodeproj -scheme Kado \
+     xcodebuild -project Wigi.xcodeproj -scheme Wigi \
        -destination "platform=iOS Simulator,name=iPhone 17 Pro,OS=26.4.1" \
        test
      ```

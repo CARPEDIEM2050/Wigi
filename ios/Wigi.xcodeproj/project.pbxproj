@@ -554,7 +554,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Kado/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Kadō";
+				INFOPLIST_KEY_CFBundleDisplayName = WIGI;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -591,7 +591,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Kado/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Kadō";
+				INFOPLIST_KEY_CFBundleDisplayName = WIGI;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -670,7 +670,7 @@
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = KadoWidgets/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = KadoWidgets;
+				INFOPLIST_KEY_CFBundleDisplayName = WIGI;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -702,7 +702,7 @@
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = KadoWidgets/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = KadoWidgets;
+				INFOPLIST_KEY_CFBundleDisplayName = WIGI;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
