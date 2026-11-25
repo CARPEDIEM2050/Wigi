@@ -1,16 +1,12 @@
 "use client";
 
+import { FormScreen } from "@/components/form-screen";
 import { ColorDot } from "@/components/habit-mark";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
 import { HabitGlyph } from "@/lib/icons";
+import { WEEKDAY_SHORT } from "@/lib/i18n";
 import { useStore } from "@/lib/store";
 import { habitInk, isDark } from "@/lib/theme";
 import {
@@ -26,15 +22,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 
-const WEEKDAYS = [
-  { id: 1, label: "一" },
-  { id: 2, label: "二" },
-  { id: 3, label: "三" },
-  { id: 4, label: "四" },
-  { id: 5, label: "五" },
-  { id: 6, label: "六" },
-  { id: 0, label: "日" },
-];
+const WEEKDAY_ORDER = [1, 2, 3, 4, 5, 6, 0];
 
 type Draft = {
   name: string;
@@ -133,6 +121,7 @@ export function HabitFormSheet({
   habit?: Habit;
 }) {
   const store = useStore();
+  const { t, locale } = store;
   const theme = store.state.settings.habitTheme;
   const [draft, setDraft] = useState<Draft>(() => fromHabit(habit));
   const [openedFor, setOpenedFor] = useState<string | null>(null);
@@ -149,7 +138,7 @@ export function HabitFormSheet({
       name,
       color: draft.color,
       icon: draft.icon,
-      coins: draft.coins,
+      coins: Math.max(1, Math.round(draft.coins) || 1),
       type: toType(draft),
       frequency: toFrequency(draft),
     };
@@ -158,232 +147,242 @@ export function HabitFormSheet({
     onOpenChange(false);
   };
 
+  const typeOptions = [
+    ["binary", "habit.binary"],
+    ["counter", "habit.counter"],
+    ["timer", "habit.timer"],
+    ["negative", "habit.negative"],
+    ["task", "habit.task"],
+  ] as const;
+
+  const freqOptions = [
+    ["daily", "habit.daily"],
+    ["daysPerWeek", "habit.daysPerWeek"],
+    ["specificDays", "habit.specificDays"],
+    ["everyNDays", "habit.everyNDays"],
+  ] as const;
+
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        side="bottom"
-        className="max-h-[92vh] overflow-y-auto rounded-t-[20px] bg-background"
-      >
-        <SheetHeader className="flex-row items-center justify-between space-y-0 px-2">
-          <Button variant="ghost" onClick={() => onOpenChange(false)}>
-            取消
-          </Button>
-          <SheetTitle className="text-[15px] font-medium">
-            {habit ? "编辑习惯" : "新习惯"}
-          </SheetTitle>
-          <Button
-            variant="ghost"
-            className="text-primary"
-            disabled={!draft.name.trim()}
-            onClick={save}
-          >
-            存储
-          </Button>
-        </SheetHeader>
+    <FormScreen
+      open={open}
+      title={habit ? t("habit.edit") : t("habit.new")}
+      cancelLabel={t("habit.cancel")}
+      saveLabel={t("habit.save")}
+      saveDisabled={!draft.name.trim()}
+      onCancel={() => onOpenChange(false)}
+      onSave={save}
+    >
+      <div className="flex flex-col gap-5">
+        <Input
+          autoFocus
+          placeholder={t("habit.name")}
+          value={draft.name}
+          onChange={(event) =>
+            setDraft((d) => ({ ...d, name: event.target.value }))
+          }
+          className="h-12 rounded-[18px] border-0 bg-card text-[16px]"
+        />
 
-        <div className="flex flex-col gap-5 px-4 pb-8">
-          <Input
-            autoFocus
-            placeholder="习惯名称"
-            value={draft.name}
-            onChange={(event) =>
-              setDraft((d) => ({ ...d, name: event.target.value }))
-            }
-            className="h-12 rounded-[10px] border-0 bg-card text-[16px]"
-          />
-
-          <section>
-            <Label className="mb-2 text-muted-foreground">外观</Label>
-            <div className="rounded-[10px] bg-card p-3">
-              <div className="flex justify-between">
-                {HABIT_COLOR_IDS.map((color) => (
-                  <ColorDot
-                    key={color}
-                    color={color}
-                    theme={theme}
-                    selected={draft.color === color}
-                    onClick={() => setDraft((d) => ({ ...d, color }))}
-                  />
-                ))}
-              </div>
-              <div className="mt-3 grid grid-cols-6 gap-2">
-                {HABIT_ICON_IDS.map((icon) => (
-                  <button
-                    key={icon}
-                    type="button"
-                    onClick={() => setDraft((d) => ({ ...d, icon }))}
-                    className={cn(
-                      "flex size-11 items-center justify-center rounded-[10px] bg-background",
-                      draft.icon === icon ? "ring-1 ring-primary" : ""
-                    )}
-                    style={{
-                      color: habitInk(draft.color, theme, isDark()),
-                    }}
-                  >
-                    <HabitGlyph id={icon} className="size-5" />
-                  </button>
-                ))}
-              </div>
+        <section>
+          <Label className="mb-2 text-muted-foreground">
+            {t("habit.appearance")}
+          </Label>
+          <div className="rounded-[18px] bg-card p-3">
+            <div className="flex justify-between">
+              {HABIT_COLOR_IDS.map((color) => (
+                <ColorDot
+                  key={color}
+                  color={color}
+                  theme={theme}
+                  selected={draft.color === color}
+                  onClick={() => setDraft((d) => ({ ...d, color }))}
+                />
+              ))}
             </div>
-          </section>
-
-          <section>
-            <Label className="mb-2 text-muted-foreground">完成一次可得</Label>
-            <div className="grid grid-cols-4 gap-2">
-              {COIN_PRESETS.map((preset) => (
+            <div className="mt-3 grid grid-cols-6 gap-2">
+              {HABIT_ICON_IDS.map((icon) => (
                 <button
-                  key={preset.coins}
+                  key={icon}
                   type="button"
-                  onClick={() => setDraft((d) => ({ ...d, coins: preset.coins }))}
+                  onClick={() => setDraft((d) => ({ ...d, icon }))}
                   className={cn(
-                    "rounded-[10px] bg-card py-3 text-center",
-                    draft.coins === preset.coins ? "ring-1 ring-primary" : ""
+                    "flex size-11 items-center justify-center rounded-[10px] bg-background",
+                    draft.icon === icon ? "ring-1 ring-primary" : ""
                   )}
+                  style={{
+                    color: habitInk(draft.color, theme, isDark()),
+                  }}
                 >
-                  <div className="font-display text-[22px] leading-none">
-                    {preset.coins}
-                  </div>
-                  <div className="mt-1 text-[11px] text-muted-foreground">
-                    {preset.label}
-                  </div>
+                  <HabitGlyph id={icon} className="size-5" />
                 </button>
               ))}
             </div>
-            <p className="mt-2 text-[12px] text-muted-foreground">
-              奖励币不是钱，只是你和自己的约定。难度越高，换奖励越快。
-            </p>
-          </section>
+          </div>
+        </section>
 
+        <section>
+          <Label className="mb-2 text-muted-foreground">{t("habit.coins")}</Label>
+          <div className="flex h-12 items-center justify-between rounded-[18px] bg-card px-3">
+            <span className="text-[15px]">{t("habit.coins")}</span>
+            <Input
+              type="number"
+              min={1}
+              inputMode="numeric"
+              value={draft.coins}
+              onChange={(event) =>
+                setDraft((d) => ({
+                  ...d,
+                  coins: Math.max(1, Number(event.target.value) || 1),
+                }))
+              }
+              className="h-9 w-24 border-0 bg-transparent text-right tabular-nums"
+            />
+          </div>
+          <div className="mt-2 flex gap-2">
+            {COIN_PRESETS.map((preset) => (
+              <button
+                key={preset.coins}
+                type="button"
+                onClick={() => setDraft((d) => ({ ...d, coins: preset.coins }))}
+                className={cn(
+                  "h-8 flex-1 rounded-full text-[13px]",
+                  draft.coins === preset.coins
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-card text-muted-foreground"
+                )}
+              >
+                {preset.coins}
+              </button>
+            ))}
+          </div>
+          {t("habit.coinsHint") ? (
+            <p className="mt-2 text-[12px] text-muted-foreground">
+              {t("habit.coinsHint")}
+            </p>
+          ) : null}
+        </section>
+
+        <section>
+          <Label className="mb-2 text-muted-foreground">{t("habit.type")}</Label>
+          <div className="overflow-hidden rounded-[18px] bg-card">
+            {typeOptions.map(([kind, key]) => (
+              <button
+                key={kind}
+                type="button"
+                onClick={() =>
+                  setDraft((d) => ({
+                    ...d,
+                    typeKind: kind,
+                    freqKind:
+                      kind === "task"
+                        ? "once"
+                        : d.freqKind === "once"
+                          ? "daily"
+                          : d.freqKind,
+                  }))
+                }
+                className="flex h-11 w-full items-center justify-between border-b border-border px-3 text-[15px] last:border-0"
+              >
+                <span>{t(key)}</span>
+                {draft.typeKind === kind && t("habit.selected") ? (
+                  <span className="text-primary">{t("habit.selected")}</span>
+                ) : null}
+              </button>
+            ))}
+          </div>
+          {draft.typeKind === "counter" ? (
+            <NumberRow
+              label={t("habit.counterTarget")}
+              value={draft.counterTarget}
+              onChange={(counterTarget) =>
+                setDraft((d) => ({ ...d, counterTarget }))
+              }
+            />
+          ) : null}
+          {draft.typeKind === "timer" ? (
+            <NumberRow
+              label={t("habit.timerMinutes")}
+              value={draft.timerMinutes}
+              onChange={(timerMinutes) =>
+                setDraft((d) => ({ ...d, timerMinutes }))
+              }
+            />
+          ) : null}
+        </section>
+
+        {draft.typeKind !== "task" ? (
           <section>
-            <Label className="mb-2 text-muted-foreground">类型</Label>
-            <div className="overflow-hidden rounded-[10px] bg-card">
-              {(
-                [
-                  ["binary", "是 / 否"],
-                  ["counter", "计数"],
-                  ["timer", "计时"],
-                  ["negative", "戒掉"],
-                  ["task", "一次性任务"],
-                ] as const
-              ).map(([kind, label]) => (
+            <Label className="mb-2 text-muted-foreground">
+              {t("habit.frequency")}
+            </Label>
+            <div className="overflow-hidden rounded-[18px] bg-card">
+              {freqOptions.map(([kind, key]) => (
                 <button
                   key={kind}
                   type="button"
-                  onClick={() =>
-                    setDraft((d) => ({
-                      ...d,
-                      typeKind: kind,
-                      freqKind: kind === "task" ? "once" : d.freqKind === "once" ? "daily" : d.freqKind,
-                    }))
-                  }
+                  onClick={() => setDraft((d) => ({ ...d, freqKind: kind }))}
                   className="flex h-11 w-full items-center justify-between border-b border-border px-3 text-[15px] last:border-0"
                 >
-                  <span>{label}</span>
-                  {draft.typeKind === kind ? (
-                    <span className="text-primary">已选</span>
+                  <span>{t(key)}</span>
+                  {draft.freqKind === kind && t("habit.selected") ? (
+                    <span className="text-primary">{t("habit.selected")}</span>
                   ) : null}
                 </button>
               ))}
             </div>
-            {draft.typeKind === "counter" ? (
+            {draft.freqKind === "daysPerWeek" ? (
               <NumberRow
-                label="每天目标"
-                value={draft.counterTarget}
-                onChange={(counterTarget) =>
-                  setDraft((d) => ({ ...d, counterTarget }))
+                label={t("habit.daysCount")}
+                value={draft.daysPerWeek}
+                min={1}
+                max={6}
+                onChange={(daysPerWeek) =>
+                  setDraft((d) => ({ ...d, daysPerWeek }))
                 }
               />
             ) : null}
-            {draft.typeKind === "timer" ? (
+            {draft.freqKind === "everyNDays" ? (
               <NumberRow
-                label="每天分钟"
-                value={draft.timerMinutes}
-                onChange={(timerMinutes) =>
-                  setDraft((d) => ({ ...d, timerMinutes }))
-                }
+                label={t("habit.interval")}
+                value={draft.everyN}
+                min={1}
+                max={30}
+                onChange={(everyN) => setDraft((d) => ({ ...d, everyN }))}
               />
+            ) : null}
+            {draft.freqKind === "specificDays" ? (
+              <div className="mt-2 flex gap-1.5">
+                {WEEKDAY_ORDER.map((id) => {
+                  const on = draft.specificDays.includes(id);
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() =>
+                        setDraft((d) => ({
+                          ...d,
+                          specificDays: on
+                            ? d.specificDays.filter((x) => x !== id)
+                            : [...d.specificDays, id],
+                        }))
+                      }
+                      className={cn(
+                        "flex h-10 flex-1 items-center justify-center rounded-[10px] text-[13px]",
+                        on
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-card text-foreground"
+                      )}
+                    >
+                      {WEEKDAY_SHORT[locale][id]}
+                    </button>
+                  );
+                })}
+              </div>
             ) : null}
           </section>
-
-          {draft.typeKind !== "task" ? (
-            <section>
-              <Label className="mb-2 text-muted-foreground">频率</Label>
-              <div className="overflow-hidden rounded-[10px] bg-card">
-                {(
-                  [
-                    ["daily", "每天"],
-                    ["daysPerWeek", "每周几天"],
-                    ["specificDays", "指定星期"],
-                    ["everyNDays", "每 N 天"],
-                  ] as const
-                ).map(([kind, label]) => (
-                  <button
-                    key={kind}
-                    type="button"
-                    onClick={() => setDraft((d) => ({ ...d, freqKind: kind }))}
-                    className="flex h-11 w-full items-center justify-between border-b border-border px-3 text-[15px] last:border-0"
-                  >
-                    <span>{label}</span>
-                    {draft.freqKind === kind ? (
-                      <span className="text-primary">已选</span>
-                    ) : null}
-                  </button>
-                ))}
-              </div>
-              {draft.freqKind === "daysPerWeek" ? (
-                <NumberRow
-                  label="每周几天"
-                  value={draft.daysPerWeek}
-                  min={1}
-                  max={6}
-                  onChange={(daysPerWeek) =>
-                    setDraft((d) => ({ ...d, daysPerWeek }))
-                  }
-                />
-              ) : null}
-              {draft.freqKind === "everyNDays" ? (
-                <NumberRow
-                  label="间隔天数"
-                  value={draft.everyN}
-                  min={1}
-                  max={30}
-                  onChange={(everyN) => setDraft((d) => ({ ...d, everyN }))}
-                />
-              ) : null}
-              {draft.freqKind === "specificDays" ? (
-                <div className="mt-2 flex gap-1.5">
-                  {WEEKDAYS.map((day) => {
-                    const on = draft.specificDays.includes(day.id);
-                    return (
-                      <button
-                        key={day.id}
-                        type="button"
-                        onClick={() =>
-                          setDraft((d) => ({
-                            ...d,
-                            specificDays: on
-                              ? d.specificDays.filter((x) => x !== day.id)
-                              : [...d.specificDays, day.id],
-                          }))
-                        }
-                        className={cn(
-                          "flex h-10 flex-1 items-center justify-center rounded-[10px] text-[13px]",
-                          on
-                            ? "bg-primary text-primary-foreground"
-                            : "bg-card text-foreground"
-                        )}
-                      >
-                        {day.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              ) : null}
-            </section>
-          ) : null}
-        </div>
-      </SheetContent>
-    </Sheet>
+        ) : null}
+      </div>
+    </FormScreen>
   );
 }
 
@@ -401,7 +400,7 @@ function NumberRow({
   max?: number;
 }) {
   return (
-    <div className="mt-2 flex h-12 items-center justify-between rounded-[10px] bg-card px-3">
+    <div className="mt-2 flex h-12 items-center justify-between rounded-[18px] bg-card px-3">
       <span className="text-[15px]">{label}</span>
       <div className="flex items-center gap-2">
         <Button

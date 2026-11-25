@@ -1,3 +1,5 @@
+import { translate, WEEKDAY_SHORT, type Locale } from "./i18n";
+
 /** YYYY-MM-DD in local time. */
 export function formatDay(date: Date): string {
   const y = date.getFullYear();
@@ -56,8 +58,7 @@ export function endOfMonth(day: string): string {
   return formatDay(date);
 }
 
-const WEEKDAY_SHORT = ["日", "一", "二", "三", "四", "五", "六"];
-const WEEKDAY_LONG = [
+const WEEKDAY_LONG_ZH = [
   "星期日",
   "星期一",
   "星期二",
@@ -66,33 +67,64 @@ const WEEKDAY_LONG = [
   "星期五",
   "星期六",
 ];
+const WEEKDAY_LONG_EN = [
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+];
 
-export function weekdayShort(day: string | number): string {
+export function weekdayShort(
+  day: string | number,
+  locale: Locale = "zh"
+): string {
   const n = typeof day === "number" ? day : weekday(day);
-  return WEEKDAY_SHORT[n] ?? "";
+  return WEEKDAY_SHORT[locale][n] ?? "";
 }
 
-export function weekdayLong(day: string): string {
-  return WEEKDAY_LONG[weekday(day)] ?? "";
+export function weekdayLong(day: string, locale: Locale = "zh"): string {
+  const names = locale === "en" ? WEEKDAY_LONG_EN : WEEKDAY_LONG_ZH;
+  return names[weekday(day)] ?? "";
 }
 
-export function formatDayLabel(day: string, today: string): string {
+export function formatDayLabel(
+  day: string,
+  today: string,
+  locale: Locale = "zh"
+): string {
   const diff = daysBetween(day, today);
-  if (diff === 0) return "今天";
-  if (diff === 1) return "昨天";
-  if (diff === 2) return "前天";
-  if (diff > 2 && diff < 7) return `${diff} 天前`;
+  if (diff === 0) return translate(locale, "day.today");
+  if (diff === 1) return translate(locale, "day.yesterday");
+  if (diff === 2 && locale === "zh") return "前天";
+  if (diff > 1 && diff < 7) return translate(locale, "day.daysAgo", { n: diff });
   const date = parseDay(day);
+  if (locale === "en") {
+    return date.toLocaleDateString("en", { month: "short", day: "numeric" });
+  }
   return `${date.getMonth() + 1} 月 ${date.getDate()} 日`;
 }
 
-export function formatFullDate(day: string): string {
+export function formatFullDate(day: string, locale: Locale = "zh"): string {
   const date = parseDay(day);
+  if (locale === "en") {
+    return date.toLocaleDateString("en", {
+      weekday: "short",
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+  }
   return `${date.getFullYear()} 年 ${date.getMonth() + 1} 月 ${date.getDate()} 日`;
 }
 
-export function formatMonthTitle(day: string): string {
+export function formatMonthTitle(day: string, locale: Locale = "zh"): string {
   const date = parseDay(day);
+  if (locale === "en") {
+    return date.toLocaleDateString("en", { month: "long", year: "numeric" });
+  }
   return `${date.getFullYear()} 年 ${date.getMonth() + 1} 月`;
 }
 

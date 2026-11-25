@@ -60,7 +60,7 @@ export function Eyebrow({
   );
 }
 
-export function GroupedCard({
+export function SectionLabel({
   children,
   className,
 }: {
@@ -68,9 +68,28 @@ export function GroupedCard({
   className?: string;
 }) {
   return (
+    <p className={cn("px-1 text-[13px] text-muted-foreground", className)}>
+      {children}
+    </p>
+  );
+}
+
+export function GroupedCard({
+  children,
+  className,
+  inset,
+}: {
+  children: ReactNode;
+  className?: string;
+  inset?: boolean;
+}) {
+  return (
     <div
       className={cn(
-        "overflow-hidden rounded-[10px] bg-card divide-y divide-border",
+        "overflow-hidden rounded-[18px] bg-card",
+        inset
+          ? "[&>[data-row]:not(:last-child)]:relative [&>[data-row]:not(:last-child)]:after:absolute [&>[data-row]:not(:last-child)]:after:right-0 [&>[data-row]:not(:last-child)]:after:bottom-0 [&>[data-row]:not(:last-child)]:after:left-[62px] [&>[data-row]:not(:last-child)]:after:h-px [&>[data-row]:not(:last-child)]:after:bg-border"
+          : "divide-y divide-border",
         className
       )}
     >
@@ -85,7 +104,7 @@ export function EmptyState({
   action,
 }: {
   title: string;
-  description: string;
+  description?: string;
   action?: ReactNode;
 }) {
   return (
@@ -93,9 +112,11 @@ export function EmptyState({
       <p className="font-display text-[28px] tracking-[-0.3px] text-foreground">
         {title}
       </p>
-      <p className="mt-2 max-w-sm text-[15px] leading-relaxed text-muted-foreground">
-        {description}
-      </p>
+      {description ? (
+        <p className="mt-2 max-w-sm text-[15px] leading-relaxed text-muted-foreground">
+          {description}
+        </p>
+      ) : null}
       {action ? <div className="mt-6">{action}</div> : null}
     </div>
   );

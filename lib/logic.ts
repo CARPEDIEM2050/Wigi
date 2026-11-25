@@ -1,4 +1,5 @@
 import { addDays, daysBetween, eachDay, weekday } from "./dates";
+import { translate, WEEKDAY_SHORT } from "./i18n";
 import { SCORE_ALPHA } from "./types";
 import type {
   AppState,
@@ -6,6 +7,7 @@ import type {
   Frequency,
   Habit,
   LedgerEntry,
+  Locale,
 } from "./types";
 
 export function nid(): string {
@@ -312,36 +314,44 @@ export function bestStreak(
   return Math.max(best, currentStreak(habit, completions, asOf));
 }
 
-export function frequencyLabel(frequency: Frequency): string {
+export function frequencyLabel(
+  frequency: Frequency,
+  locale: Locale = "zh"
+): string {
   switch (frequency.kind) {
     case "daily":
-      return "每天";
+      return translate(locale, "habit.daily");
     case "once":
-      return "一次性";
+      return translate(locale, "habit.once");
     case "daysPerWeek":
-      return `每周 ${frequency.count} 天`;
+      return translate(locale, "freq.weekly", { n: frequency.count });
     case "specificDays": {
-      const names = ["日", "一", "二", "三", "四", "五", "六"];
+      const names = WEEKDAY_SHORT[locale];
       const ordered = [...frequency.days].sort((a, b) => a - b);
-      return ordered.map((d) => names[d]).join("、");
+      const sep = locale === "en" ? " " : "、";
+      return ordered.map((d) => names[d]).join(sep);
     }
     case "everyNDays":
-      return frequency.interval === 1 ? "每天" : `每 ${frequency.interval} 天`;
+      return frequency.interval === 1
+        ? translate(locale, "habit.daily")
+        : translate(locale, "freq.everyN", { n: frequency.interval });
   }
 }
 
-export function typeLabel(habit: Habit): string {
+export function typeLabel(habit: Habit, locale: Locale = "zh"): string {
   switch (habit.type.kind) {
     case "binary":
-      return "是 / 否";
+      return translate(locale, "habit.binary");
     case "negative":
-      return "戒掉";
+      return translate(locale, "habit.negative");
     case "task":
-      return "一次性任务";
+      return translate(locale, "habit.task");
     case "counter":
-      return `计数 · ${habit.type.target}`;
+      return translate(locale, "type.counter", { n: habit.type.target });
     case "timer":
-      return `计时 · ${Math.round(habit.type.targetSeconds / 60)} 分钟`;
+      return translate(locale, "type.timer", {
+        n: Math.round(habit.type.targetSeconds / 60),
+      });
   }
 }
 
@@ -406,12 +416,13 @@ export function syncCoinsForDay(
       : delta > 0
         ? "earn"
         : "undo";
+  const locale = state.settings.locale ?? "zh";
   const label =
     kind === "fail"
-      ? `${habit.name} · 破戒`
+      ? translate(locale, "ledger.fail", { name: habit.name })
       : kind === "earn"
-        ? `${habit.name} · 打卡`
-        : `${habit.name} · 撤销`;
+        ? translate(locale, "ledger.check", { name: habit.name })
+        : translate(locale, "ledger.undo", { name: habit.name });
   return pushLedger(state, {
     amount: delta,
     kind,

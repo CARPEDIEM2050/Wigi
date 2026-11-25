@@ -6,28 +6,31 @@ import {
   CircleIconButton,
   DisplayTitle,
   EmptyState,
-  Eyebrow,
   GroupedCard,
   MetricChip,
   SagePill,
   Screen,
+  SectionLabel,
 } from "@/components/kado";
 import { RewardFormSheet } from "@/components/reward-form";
 import { Button } from "@/components/ui/button";
 import { formatTime } from "@/lib/dates";
+import type { MessageKey } from "@/lib/i18n";
 import { useStore } from "@/lib/store";
-import { SKIP_CARD_PRICE, type Reward } from "@/lib/types";
+import { SKIP_CARD_PRICE, type LedgerEntry, type Reward } from "@/lib/types";
 import { Plus, Ticket } from "lucide-react";
 import { useState } from "react";
 
 export function RewardsView() {
   const store = useStore();
+  const { t } = store;
   const rewards = [...store.state.rewards].sort(
     (a, b) => a.sortOrder - b.sortOrder
   );
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Reward | undefined>();
   const [menu, setMenu] = useState<Reward | null>(null);
+  const pool = store.state.redemptions ?? [];
 
   const redeemable = rewards.filter((reward) => store.balance >= reward.price);
   const waiting = rewards.filter((reward) => store.balance < reward.price);
@@ -35,9 +38,9 @@ export function RewardsView() {
   return (
     <Screen>
       <div className="mb-5 flex items-start justify-between pt-2">
-        <DisplayTitle>奖励</DisplayTitle>
+        <DisplayTitle>{t("rewards.title")}</DisplayTitle>
         <CircleIconButton
-          label="新奖励"
+          label={t("rewards.new")}
           onClick={() => {
             setEditing(undefined);
             setFormOpen(true);
@@ -48,40 +51,42 @@ export function RewardsView() {
       </div>
 
       <div className="mb-6 flex gap-3">
-        <MetricChip label="可用奖励币" value={`${store.balance}`} />
+        <MetricChip label={t("rewards.balance")} value={`${store.balance}`} />
         <MetricChip
-          label="本周已赚"
+          label={t("rewards.week")}
           value={`${store.weekEarned}`}
-          hint={`跳过卡 ${store.state.skipCards} 张`}
+          hint={t("rewards.skips", { n: store.state.skipCards })}
         />
       </div>
 
-      <div className="mb-6 rounded-[10px] bg-card px-4 py-3">
+      <div className="mb-6 rounded-[18px] bg-card px-4 py-3">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <span className="flex size-9 items-center justify-center rounded-full bg-accent text-primary">
               <Ticket className="size-4" />
             </span>
             <div>
-              <p className="text-[15px] font-medium">跳过卡</p>
-              <p className="text-[12px] text-muted-foreground">
-                有事做不到的日子，用一张保住连续记录。一开始有一张，之后 {SKIP_CARD_PRICE} 币一张。
-              </p>
+              <p className="text-[15px] font-medium">{t("rewards.skipTitle")}</p>
+              {t("rewards.skipBody") ? (
+                <p className="text-[12px] text-muted-foreground">
+                  {t("rewards.skipBody", { n: SKIP_CARD_PRICE })}
+                </p>
+              ) : null}
             </div>
           </div>
           <SagePill
             disabled={store.balance < SKIP_CARD_PRICE}
             onClick={() => store.buySkipCard()}
           >
-            换一张
+            {t("rewards.buy")}
           </SagePill>
         </div>
       </div>
 
       {rewards.length === 0 ? (
         <EmptyState
-          title="还没有奖励"
-          description="写下你真正想要的东西，标上价格。余额够了就兑换，心安理得地享受。"
+          title={t("rewards.emptyTitle")}
+          description={t("rewards.emptyBody") || undefined}
           action={
             <SagePill
               onClick={() => {
@@ -89,7 +94,7 @@ export function RewardsView() {
                 setFormOpen(true);
               }}
             >
-              写下第一个奖励
+              {t("rewards.emptyAction")}
             </SagePill>
           }
         />
@@ -97,8 +102,8 @@ export function RewardsView() {
         <>
           {redeemable.length > 0 ? (
             <section className="mb-5">
-              <Eyebrow className="mb-2 px-1">可以兑换</Eyebrow>
-              <GroupedCard>
+              <SectionLabel className="mb-2">{t("rewards.shop")}</SectionLabel>
+              <GroupedCard inset>
                 {redeemable.map((reward) => (
                   <RewardRow
                     key={reward.id}
@@ -113,8 +118,10 @@ export function RewardsView() {
           ) : null}
           {waiting.length > 0 ? (
             <section className="mb-5">
-              <Eyebrow className="mb-2 px-1">还在攒</Eyebrow>
-              <GroupedCard>
+              <SectionLabel className="mb-2">
+                {t("rewards.waiting")}
+              </SectionLabel>
+              <GroupedCard inset>
                 {waiting.map((reward) => (
                   <RewardRow
                     key={reward.id}
@@ -130,12 +137,49 @@ export function RewardsView() {
         </>
       )}
 
+      <section className="mb-6">
+        <SectionLabel className="mb-2">{t("rewards.pool")}</SectionLabel>
+        {pool.length === 0 ? (
+          t("rewards.poolEmpty") ? (
+            <p className="px-1 text-[14px] text-muted-foreground">
+              {t("rewards.poolEmpty")}
+            </p>
+          ) : null
+        ) : (
+          <GroupedCard inset>
+            {pool.map((item) => (
+              <div
+                key={item.id}
+                data-row
+                className="flex items-center gap-3 px-3.5 py-3"
+              >
+                <HabitMark
+                  color={item.color}
+                  icon={item.icon}
+                  theme={store.state.settings.habitTheme}
+                  filled
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[15px] font-medium">{item.name}</p>
+                  <p className="text-[12px] text-muted-foreground">
+                    {formatTime(item.at)}
+                  </p>
+                </div>
+                <p className="text-[15px] font-medium">−{item.price}</p>
+              </div>
+            ))}
+          </GroupedCard>
+        )}
+      </section>
+
       <section className="mt-2">
-        <Eyebrow className="mb-2 px-1">账单</Eyebrow>
+        <SectionLabel className="mb-2">{t("rewards.ledger")}</SectionLabel>
         {store.state.ledger.length === 0 ? (
-          <p className="px-1 text-[14px] text-muted-foreground">
-            打卡或兑换之后，进出账会出现在这里。
-          </p>
+          t("rewards.ledgerEmpty") ? (
+            <p className="px-1 text-[14px] text-muted-foreground">
+              {t("rewards.ledgerEmpty")}
+            </p>
+          ) : null
         ) : (
           <div className="divide-y divide-border">
             {store.state.ledger.slice(0, 40).map((entry) => (
@@ -144,7 +188,7 @@ export function RewardsView() {
                 className="flex items-center justify-between py-3"
               >
                 <div>
-                  <p className="text-[15px]">{entry.label}</p>
+                  <p className="text-[15px]">{ledgerText(entry, store)}</p>
                   <p className="text-[12px] text-muted-foreground">
                     {formatTime(entry.at)}
                   </p>
@@ -185,7 +229,7 @@ export function RewardsView() {
                 setFormOpen(true);
               }}
             >
-              编辑
+              {t("habit.editShort")}
             </ActionItem>
             <ActionItem
               destructive
@@ -194,13 +238,39 @@ export function RewardsView() {
                 setMenu(null);
               }}
             >
-              删除
+              {t("rewards.delete")}
             </ActionItem>
           </>
         ) : null}
       </ActionSheet>
     </Screen>
   );
+}
+
+function ledgerText(
+  entry: LedgerEntry,
+  store: ReturnType<typeof useStore>
+): string {
+  const habit = store.state.habits.find((item) => item.id === entry.habitId);
+  const reward = store.state.rewards.find((item) => item.id === entry.rewardId);
+  const redeemed = store.state.redemptions.find(
+    (item) => item.rewardId === entry.rewardId
+  );
+  const name = habit?.name ?? reward?.name ?? redeemed?.name ?? "";
+  const key: MessageKey | null =
+    entry.kind === "earn"
+      ? "ledger.check"
+      : entry.kind === "undo"
+        ? "ledger.undo"
+        : entry.kind === "fail"
+          ? "ledger.fail"
+          : entry.kind === "redeem"
+            ? "ledger.redeem"
+            : entry.kind === "skip-card"
+              ? "ledger.skipCard"
+              : null;
+  if (!key) return entry.label;
+  return store.t(key, { name });
 }
 
 function RewardRow({
@@ -214,10 +284,12 @@ function RewardRow({
   onRedeem: () => void;
   onMenu: () => void;
 }) {
-  const theme = useStore().state.settings.habitTheme;
+  const store = useStore();
+  const theme = store.state.settings.habitTheme;
   return (
     <div
-      className="flex items-center gap-3 px-3 py-2.5"
+      data-row
+      className="flex items-center gap-3 px-3.5 py-3"
       onContextMenu={(event) => {
         event.preventDefault();
         onMenu();
@@ -235,7 +307,9 @@ function RewardRow({
         onClick={onMenu}
       >
         <p className="truncate text-[15px] font-medium">{reward.name}</p>
-        <p className="text-[12px] text-muted-foreground">{reward.price} 奖励币</p>
+        <p className="text-[12px] text-muted-foreground">
+          {store.t("rewards.price", { n: reward.price })}
+        </p>
       </button>
       <Button
         size="sm"
@@ -243,7 +317,7 @@ function RewardRow({
         onClick={onRedeem}
         className="rounded-full"
       >
-        兑换
+        {store.t("rewards.claim")}
       </Button>
     </div>
   );

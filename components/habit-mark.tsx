@@ -107,7 +107,7 @@ export function CheckControl({
         onClick();
       }}
       className={cn(
-        "flex size-7 shrink-0 items-center justify-center rounded-full transition-all duration-200 ease-out",
+        "flex size-[28px] shrink-0 items-center justify-center rounded-full transition-all duration-200 ease-out",
         complete ? "text-[var(--background)]" : ""
       )}
       style={{

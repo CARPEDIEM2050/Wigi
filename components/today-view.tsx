@@ -8,10 +8,10 @@ import {
   CircleIconButton,
   DisplayTitle,
   EmptyState,
-  Eyebrow,
   GroupedCard,
   SagePill,
   Screen,
+  SectionLabel,
 } from "@/components/kado";
 import { SKIP_CARD_PRICE } from "@/lib/types";
 import { activeHabits, isDueOrLogged } from "@/lib/logic";
@@ -28,6 +28,7 @@ export function TodayView({
   onOpenRewards: () => void;
 }) {
   const store = useStore();
+  const { t } = store;
   const habits = activeHabits(store.state);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [formOpen, setFormOpen] = useState(false);
@@ -65,6 +66,14 @@ export function TodayView({
     else setDetailHabit(habit);
   };
 
+  const form = (
+    <HabitFormSheet
+      open={formOpen}
+      onOpenChange={setFormOpen}
+      habit={editing}
+    />
+  );
+
   if (habits.length === 0) {
     return (
       <Screen>
@@ -77,8 +86,8 @@ export function TodayView({
           onRewards={onOpenRewards}
         />
         <EmptyState
-          title="还没有习惯"
-          description="建一个习惯，给它标上完成一次能赚多少奖励币。做到了，就入账。"
+          title={t("today.emptyTitle")}
+          description={t("today.emptyBody") || undefined}
           action={
             <SagePill
               onClick={() => {
@@ -86,15 +95,11 @@ export function TodayView({
                 setFormOpen(true);
               }}
             >
-              创建第一个习惯
+              {t("today.emptyAction")}
             </SagePill>
           }
         />
-        <HabitFormSheet
-          open={formOpen}
-          onOpenChange={setFormOpen}
-          habit={editing}
-        />
+        {form}
       </Screen>
     );
   }
@@ -110,7 +115,7 @@ export function TodayView({
         onRewards={onOpenRewards}
       />
       {tasks.length > 0 ? (
-        <Section title="任务">
+        <Section title={t("today.tasks")}>
           {tasks.map((habit) => (
             <HabitRow
               key={habit.id}
@@ -124,7 +129,7 @@ export function TodayView({
         </Section>
       ) : null}
       {due.length > 0 ? (
-        <Section title="今日安排">
+        <Section title={t("today.scheduled")}>
           {due.map((habit) => (
             <HabitRow
               key={habit.id}
@@ -138,7 +143,7 @@ export function TodayView({
         </Section>
       ) : null}
       {other.length > 0 ? (
-        <Section title="今天不用做">
+        <Section title={t("today.other")}>
           {other.map((habit) => (
             <HabitRow
               key={habit.id}
@@ -151,9 +156,11 @@ export function TodayView({
           ))}
         </Section>
       ) : null}
-      <p className="mt-4 px-1 text-[12px] leading-relaxed text-muted-foreground">
-        点右侧打卡，长按可以跳过、编辑或归档。完成一次就按难度入账奖励币。
-      </p>
+      {t("today.otherHint") && other.length > 0 ? (
+        <p className="mt-4 px-1 text-[12px] leading-relaxed text-muted-foreground">
+          {t("today.otherHint")}
+        </p>
+      ) : null}
     </Screen>
   );
 
@@ -183,23 +190,21 @@ export function TodayView({
       )}
 
       {detailHabit && !split ? (
-        <div className="fixed inset-0 z-40 bg-background">
-          <HabitDetail
-            habit={detailHabit}
-            onBack={() => setDetailHabit(null)}
-            onEdit={() => {
-              setEditing(detailHabit);
-              setFormOpen(true);
-            }}
-          />
+        <div className="fixed inset-0 z-40 flex flex-col bg-background">
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            <HabitDetail
+              habit={detailHabit}
+              onBack={() => setDetailHabit(null)}
+              onEdit={() => {
+                setEditing(detailHabit);
+                setFormOpen(true);
+              }}
+            />
+          </div>
         </div>
       ) : null}
 
-      <HabitFormSheet
-        open={formOpen}
-        onOpenChange={setFormOpen}
-        habit={editing}
-      />
+      {form}
 
       <ActionSheet
         open={Boolean(menuHabit)}
@@ -207,7 +212,7 @@ export function TodayView({
           if (!open) setMenuHabit(null);
         }}
         title={menuHabit?.name ?? ""}
-        description="跳过会用掉一张跳过卡，连续记录不断，也不赚币。"
+        description={t("habit.skipHint") || undefined}
       >
         {menuHabit ? (
           <>
@@ -218,8 +223,8 @@ export function TodayView({
               }}
             >
               {store.state.skipCards > 0
-                ? `跳过今天（剩余 ${store.state.skipCards} 张卡）`
-                : `没有跳过卡 · 花 ${SKIP_CARD_PRICE} 币换一张并跳过`}
+                ? t("habit.skipToday", { n: store.state.skipCards })
+                : t("habit.buySkip", { n: SKIP_CARD_PRICE })}
             </ActionItem>
             <ActionItem
               onClick={() => {
@@ -228,7 +233,7 @@ export function TodayView({
                 setFormOpen(true);
               }}
             >
-              编辑
+              {t("habit.editShort")}
             </ActionItem>
             <ActionItem
               destructive
@@ -237,7 +242,7 @@ export function TodayView({
                 setMenuHabit(null);
               }}
             >
-              归档
+              {t("habit.archive")}
             </ActionItem>
           </>
         ) : null}
@@ -255,12 +260,13 @@ function Header({
   onAdd: () => void;
   onRewards: () => void;
 }) {
+  const { t } = useStore();
   return (
     <div className="mb-5 flex items-start justify-between pt-2">
-      <DisplayTitle>今天</DisplayTitle>
+      <DisplayTitle>{t("tab.today")}</DisplayTitle>
       <div className="flex items-center gap-2 pt-1">
         <CoinBalanceButton balance={balance} onClick={onRewards} />
-        <CircleIconButton label="新习惯" onClick={onAdd}>
+        <CircleIconButton label={t("today.new")} onClick={onAdd}>
           <Plus className="size-4" />
         </CircleIconButton>
       </div>
@@ -277,9 +283,8 @@ function Section({
 }) {
   return (
     <section className="mb-5">
-      <Eyebrow className="mb-2 px-1">{title}</Eyebrow>
-      <GroupedCard>{children}</GroupedCard>
+      <SectionLabel className="mb-2">{title}</SectionLabel>
+      <GroupedCard inset>{children}</GroupedCard>
     </section>
   );
 }
-

@@ -1,23 +1,30 @@
 "use client";
 
-import { DisplayTitle, Eyebrow, GroupedCard, Screen } from "@/components/kado";
+import {
+  DisplayTitle,
+  GroupedCard,
+  Screen,
+  SectionLabel,
+} from "@/components/kado";
 import { Button } from "@/components/ui/button";
+import type { MessageKey } from "@/lib/i18n";
 import { useStore } from "@/lib/store";
-import { habitColor, isDark, THEME_LABELS } from "@/lib/theme";
-import { HABIT_COLOR_IDS, type HabitThemeId } from "@/lib/types";
+import { habitColor, isDark } from "@/lib/theme";
+import { HABIT_COLOR_IDS, type HabitThemeId, type Locale } from "@/lib/types";
 import { useRef } from "react";
 
-const THEMES: HabitThemeId[] = [
-  "kado",
-  "classic",
-  "muted",
-  "vivid",
-  "autumn",
-  "monochromeSage",
+const THEMES: { id: HabitThemeId; name: MessageKey; blurb: MessageKey }[] = [
+  { id: "kado", name: "theme.kado", blurb: "theme.kadoBlurb" },
+  { id: "classic", name: "theme.classic", blurb: "theme.classicBlurb" },
+  { id: "muted", name: "theme.muted", blurb: "theme.mutedBlurb" },
+  { id: "vivid", name: "theme.vivid", blurb: "theme.vividBlurb" },
+  { id: "autumn", name: "theme.autumn", blurb: "theme.autumnBlurb" },
+  { id: "monochromeSage", name: "theme.sage", blurb: "theme.sageBlurb" },
 ];
 
 export function SettingsView() {
   const store = useStore();
+  const { t } = store;
   const archived = store.state.habits.filter((habit) => habit.archivedAt);
   const fileRef = useRef<HTMLInputElement>(null);
   const dark = isDark();
@@ -34,46 +41,66 @@ export function SettingsView() {
 
   return (
     <Screen>
-      <DisplayTitle className="mb-6 pt-2">设置</DisplayTitle>
+      <DisplayTitle className="mb-6 pt-2">{t("settings.title")}</DisplayTitle>
 
       <section className="mb-6">
-        <Eyebrow className="mb-2 px-1">外观</Eyebrow>
+        <SectionLabel className="mb-2">{t("settings.language")}</SectionLabel>
         <GroupedCard>
-          <Row label="颜色模式">
+          <Row>
+            <Choice<Locale>
+              value={store.locale}
+              onChange={(locale) => store.updateSettings({ locale })}
+              options={[
+                { value: "zh", label: t("settings.zh") },
+                { value: "en", label: t("settings.en") },
+              ]}
+            />
+          </Row>
+        </GroupedCard>
+      </section>
+
+      <section className="mb-6">
+        <SectionLabel className="mb-2">{t("settings.appearance")}</SectionLabel>
+        <GroupedCard>
+          <Row>
             <Choice
               value={store.state.settings.appearance}
               onChange={(appearance) => store.updateSettings({ appearance })}
               options={[
-                { value: "system", label: "跟随系统" },
-                { value: "light", label: "浅色" },
-                { value: "dark", label: "深色" },
+                { value: "system", label: t("settings.system") },
+                { value: "light", label: t("settings.light") },
+                { value: "dark", label: t("settings.dark") },
               ]}
             />
           </Row>
         </GroupedCard>
         <div className="mt-2 flex flex-col gap-2">
-          {THEMES.map((id) => (
+          {THEMES.map((theme) => (
             <button
-              key={id}
+              key={theme.id}
               type="button"
-              onClick={() => store.updateSettings({ habitTheme: id })}
-              className="rounded-[10px] bg-card px-4 py-3 text-left"
+              onClick={() => store.updateSettings({ habitTheme: theme.id })}
+              className="rounded-[18px] bg-card px-4 py-3 text-left"
               style={
-                store.state.settings.habitTheme === id
+                store.state.settings.habitTheme === theme.id
                   ? { boxShadow: "inset 0 0 0 1px var(--primary)" }
                   : undefined
               }
             >
-              <p className="text-[15px] font-medium">{THEME_LABELS[id].name}</p>
-              <p className="mt-0.5 text-[12px] text-muted-foreground">
-                {THEME_LABELS[id].blurb}
-              </p>
+              <p className="text-[15px] font-medium">{t(theme.name)}</p>
+              {t(theme.blurb) ? (
+                <p className="mt-0.5 text-[12px] text-muted-foreground">
+                  {t(theme.blurb)}
+                </p>
+              ) : null}
               <div className="mt-2 flex gap-1.5">
                 {HABIT_COLOR_IDS.map((color) => (
                   <span
                     key={color}
                     className="size-3.5 rounded-full"
-                    style={{ background: habitColor(color, id, dark) }}
+                    style={{
+                      background: habitColor(color, theme.id, dark),
+                    }}
                   />
                 ))}
               </div>
@@ -83,9 +110,9 @@ export function SettingsView() {
       </section>
 
       <section className="mb-6">
-        <Eyebrow className="mb-2 px-1">一天从几点算起</Eyebrow>
+        <SectionLabel className="mb-2">{t("settings.dayStart")}</SectionLabel>
         <GroupedCard>
-          <Row label="日界线">
+          <Row>
             <select
               className="bg-transparent text-right text-[15px] text-primary outline-none"
               value={store.state.settings.dayStartHour}
@@ -95,30 +122,27 @@ export function SettingsView() {
                 })
               }
             >
-              <option value={0}>午夜</option>
+              <option value={0}>{t("settings.midnight")}</option>
               {Array.from({ length: 11 }, (_, i) => i + 1).map((hour) => (
                 <option key={hour} value={hour}>
-                  凌晨 {hour} 点
+                  {t("settings.hour", { n: hour })}
                 </option>
               ))}
             </select>
           </Row>
         </GroupedCard>
-        <p className="mt-2 px-1 text-[12px] leading-relaxed text-muted-foreground">
-          过了午夜还在做事，可以把日界线往后推。改这个不会重算已经记下的日子。
-        </p>
       </section>
 
       <section className="mb-6">
-        <Eyebrow className="mb-2 px-1">一周从哪天开始</Eyebrow>
+        <SectionLabel className="mb-2">{t("settings.week")}</SectionLabel>
         <GroupedCard>
-          <Row label="周起始">
+          <Row>
             <Choice
               value={store.state.settings.weekStartsOn}
               onChange={(weekStartsOn) => store.updateSettings({ weekStartsOn })}
               options={[
-                { value: 1, label: "星期一" },
-                { value: 0, label: "星期日" },
+                { value: 1, label: t("settings.monday") },
+                { value: 0, label: t("settings.sunday") },
               ]}
             />
           </Row>
@@ -126,11 +150,13 @@ export function SettingsView() {
       </section>
 
       <section className="mb-6">
-        <Eyebrow className="mb-2 px-1">归档的习惯</Eyebrow>
+        <SectionLabel className="mb-2">{t("settings.archived")}</SectionLabel>
         {archived.length === 0 ? (
-          <p className="px-1 text-[14px] text-muted-foreground">
-            归档的习惯会离开今天，历史还在。
-          </p>
+          t("settings.archivedEmpty") ? (
+            <p className="px-1 text-[14px] text-muted-foreground">
+              {t("settings.archivedEmpty")}
+            </p>
+          ) : null
         ) : (
           <GroupedCard>
             {archived.map((habit) => (
@@ -145,7 +171,7 @@ export function SettingsView() {
                     variant="ghost"
                     onClick={() => store.unarchiveHabit(habit.id)}
                   >
-                    恢复
+                    {t("settings.restore")}
                   </Button>
                   <Button
                     size="sm"
@@ -153,7 +179,7 @@ export function SettingsView() {
                     className="text-destructive"
                     onClick={() => store.deleteHabit(habit.id)}
                   >
-                    删除
+                    {t("settings.delete")}
                   </Button>
                 </div>
               </div>
@@ -163,35 +189,28 @@ export function SettingsView() {
       </section>
 
       <section className="mb-6">
-        <Eyebrow className="mb-2 px-1">数据</Eyebrow>
+        <SectionLabel className="mb-2">{t("settings.data")}</SectionLabel>
         <GroupedCard>
           <button
             type="button"
             onClick={exportFile}
             className="flex h-12 w-full items-center px-3 text-left text-[15px]"
           >
-            导出 JSON
+            {t("settings.export")}
           </button>
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
             className="flex h-12 w-full items-center px-3 text-left text-[15px]"
           >
-            导入 JSON
-          </button>
-          <button
-            type="button"
-            onClick={store.resetSample}
-            className="flex h-12 w-full items-center px-3 text-left text-[15px]"
-          >
-            恢复示例数据
+            {t("settings.import")}
           </button>
           <button
             type="button"
             onClick={store.clearAll}
             className="flex h-12 w-full items-center px-3 text-left text-[15px] text-destructive"
           >
-            清空本地数据
+            {t("settings.clear")}
           </button>
         </GroupedCard>
         <input
@@ -207,9 +226,6 @@ export function SettingsView() {
             event.target.value = "";
           }}
         />
-        <p className="mt-2 px-1 text-[12px] leading-relaxed text-muted-foreground">
-          数据只存在这台设备的浏览器里，没有账号，也不会上传。奖励币不是钱，不能买，也不能兑成现金。
-        </p>
       </section>
     </Screen>
   );
@@ -219,13 +235,13 @@ function Row({
   label,
   children,
 }: {
-  label: string;
+  label?: string;
   children: React.ReactNode;
 }) {
   return (
     <div className="flex min-h-12 items-center justify-between gap-3 px-3 py-2">
-      <span className="shrink-0 text-[15px]">{label}</span>
-      {children}
+      {label ? <span className="shrink-0 text-[15px]">{label}</span> : null}
+      <div className="min-w-0 flex-1">{children}</div>
     </div>
   );
 }
@@ -240,7 +256,7 @@ function Choice<T extends string | number>({
   onChange: (value: T) => void;
 }) {
   return (
-    <div className="flex flex-wrap justify-end gap-1">
+    <div className="flex flex-wrap justify-start gap-1">
       {options.map((option) => (
         <button
           key={String(option.value)}

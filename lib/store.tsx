@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { currentDayKey } from "./dates";
+import { translate, type MessageKey } from "./i18n";
 import {
   activeHabits,
   balance,
@@ -22,18 +23,19 @@ import {
   targetMet,
   weekEarned,
 } from "./logic";
-import { createSeed, emptyState } from "./seed";
+import { emptyState } from "./seed";
 import { applyAppearance } from "./theme";
 import { SKIP_CARD_PRICE, STARTING_SKIP_CARDS } from "./types";
 import type {
   AppState,
   Completion,
   Habit,
+  Locale,
   Reward,
   Settings,
 } from "./types";
 
-const STORAGE_KEY = "kado-rewards-v1";
+const STORAGE_KEY = "kado-wigi-v2";
 
 export type Toast = { id: string; text: string; tone?: "earn" | "spend" | "warn" };
 
@@ -68,6 +70,9 @@ type StoreValue = {
   deleteReward: (id: string) => void;
   redeem: (rewardId: string) => { ok: boolean; reason?: string };
   buySkipCard: () => { ok: boolean; reason?: string };
+  logDay: (habitId: string, day?: string) => void;
+  locale: Locale;
+  t: (key: MessageKey, vars?: Record<string, string | number>) => string;
   updateSettings: (patch: Partial<Settings>) => void;
   dismissCelebration: () => void;
   dismissToast: () => void;
@@ -79,17 +84,32 @@ type StoreValue = {
 
 const StoreContext = createContext<StoreValue | null>(null);
 
-function loadState(today: string): AppState {
+function normalizeState(parsed: Partial<AppState> | null | undefined): AppState {
+  const blank = emptyState();
+  if (!parsed || parsed.version !== 1 || !Array.isArray(parsed.habits)) {
+    return blank;
+  }
+  return {
+    ...blank,
+    ...parsed,
+    version: 1,
+    habits: parsed.habits ?? [],
+    completions: parsed.completions ?? [],
+    rewards: parsed.rewards ?? [],
+    ledger: parsed.ledger ?? [],
+    redemptions: parsed.redemptions ?? [],
+    skipCards: parsed.skipCards ?? STARTING_SKIP_CARDS,
+    settings: { ...blank.settings, ...parsed.settings },
+  };
+}
+
+function loadState(): AppState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return createSeed(today);
-    const parsed = JSON.parse(raw) as AppState;
-    if (!parsed || parsed.version !== 1 || !Array.isArray(parsed.habits)) {
-      return createSeed(today);
-    }
-    return parsed;
+    if (!raw) return emptyState();
+    return normalizeState(JSON.parse(raw) as AppState);
   } catch {
-    return createSeed(today);
+    return emptyState();
   }
 }
 
@@ -146,7 +166,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const current = new Date();
-    const loaded = loadState(currentDayKey(current, 0));
+    const loaded = loadState();
     applyAppearance(loaded.settings.appearance);
     // Hydrate from localStorage — an external store, not derived UI state.
     // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage bootstrap
@@ -164,6 +184,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (!ready) return;
     applyAppearance(state.settings.appearance);
   }, [ready, state.settings.appearance]);
+
+  useEffect(() => {
+    if (!ready || typeof document === "undefined") return;
+    document.documentElement.lang =
+      state.settings.locale === "en" ? "en" : "zh-CN";
+  }, [ready, state.settings.locale]);
 
   useEffect(() => {
     if (!toast) return;
@@ -190,9 +216,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       });
       if (!allDone) return next;
       if (next.settings.lastCelebratedDay === day) return next;
+      const locale = next.settings.locale ?? "zh";
       setCelebration({
-        title: "今天的安排做完了",
-        caption: "轻轻地，一天就这样收好了。",
+        title: translate(locale, "dayDone.title"),
+        caption: translate(locale, "dayDone.caption"),
       });
       return {
         ...next,
@@ -202,11 +229,23 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     []
   );
 
+  const locale: Locale = state.settings.locale ?? "zh";
+  const t = useCallback(
+    (key: MessageKey, vars?: Record<string, string | number>) =>
+      translate(locale, key, vars),
+    [locale]
+  );
+
   const coinDeltaToast = useCallback(
     (before: AppState, after: AppState) => {
       const delta = balance(after) - balance(before);
-      if (delta > 0) showToast(`＋${delta} 奖励币`, "earn");
-      if (delta < 0) showToast(`${delta} 奖励币`, "spend");
+      const loc = after.settings.locale ?? "zh";
+      if (delta > 0) {
+        showToast(translate(loc, "toast.earn", { n: delta }), "earn");
+      }
+      if (delta < 0) {
+        showToast(translate(loc, "toast.spend", { n: delta }), "spend");
+      }
     },
     [showToast]
   );
@@ -237,7 +276,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             skipCards: prev.skipCards + 1,
           };
           next = syncCoinsForDay(next, habit, day);
-          showToast("已取消跳过，跳过卡退回", "warn");
+          showToast(translate(prev.settings.locale ?? "zh", "toast.unskip"), "warn");
           return next;
         }
         if (existing && existing.value > 0) {
@@ -283,14 +322,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         if (current.skipCards < 1) {
           if (balance(current) < SKIP_CARD_PRICE) {
             result = { ok: false, reason: "broke" };
-            showToast("奖励币不够换跳过卡", "warn");
+            showToast(translate(current.settings.locale ?? "zh", "toast.broke"), "warn");
             return prev;
           }
           current = {
             ...pushLedger(current, {
               amount: -SKIP_CARD_PRICE,
               kind: "skip-card",
-              label: "换一张跳过卡",
+              label: translate(current.settings.locale ?? "zh", "ledger.skipCard"),
               day,
             }),
             skipCards: current.skipCards + 1,
@@ -319,7 +358,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         };
         next = syncCoinsForDay(next, habit, day);
         next = maybeCelebrateDay(next, day);
-        showToast("今天跳过了，连续记录还在", "warn");
+        showToast(translate(next.settings.locale ?? "zh", "toast.skip"), "warn");
         return next;
       });
       return result;
@@ -363,10 +402,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         const existing = completionOn(prev, habitId, day);
         const value = Math.max(0, (existing?.value ?? 0) + minutes * 60);
         const wasMet = existing ? targetMet(habit, existing.value) : false;
-        let next = upsertCompletion(prev, habitId, day, {
-          value,
-          status: "done",
-        });
+        let next =
+          value === 0
+            ? removeCompletion(prev, habitId, day)
+            : upsertCompletion(prev, habitId, day, {
+                value,
+                status: "done",
+              });
         next = syncCoinsForDay(next, habit, day);
         next = maybeCelebrateDay(next, day);
         const nowMet = targetMet(habit, value);
@@ -375,6 +417,49 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       });
     },
     [coinDeltaToast, maybeCelebrateDay, today]
+  );
+
+  const logDay = useCallback(
+    (habitId: string, day = today) => {
+      const habit = state.habits.find((item) => item.id === habitId);
+      if (!habit) return;
+      const row = rowState(habit, state.completions, day);
+      switch (habit.type.kind) {
+        case "binary":
+        case "task":
+        case "negative":
+          toggleBinary(habitId, day);
+          return;
+        case "counter": {
+          const delta =
+            row.status === "complete"
+              ? -row.valueToday
+              : habit.type.target - row.valueToday;
+          if (delta !== 0) bumpCounter(habitId, delta, day);
+          return;
+        }
+        case "timer": {
+          if (row.status === "complete") {
+            const minutes = Math.max(1, Math.ceil(row.valueToday / 60));
+            addTimerMinutes(habitId, -minutes, day);
+          } else {
+            const minutes = Math.max(
+              1,
+              Math.ceil((habit.type.targetSeconds - row.valueToday) / 60)
+            );
+            addTimerMinutes(habitId, minutes, day);
+          }
+        }
+      }
+    },
+    [
+      addTimerMinutes,
+      bumpCounter,
+      state.completions,
+      state.habits,
+      today,
+      toggleBinary,
+    ]
   );
 
   const setDayNote = useCallback((habitId: string, day: string, note: string) => {
@@ -489,18 +574,33 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           result = { ok: false, reason: "broke" };
           return prev;
         }
+        const loc = prev.settings.locale ?? "zh";
         const next = pushLedger(prev, {
           amount: -reward.price,
           kind: "redeem",
-          label: `兑换 · ${reward.name}`,
+          label: translate(loc, "ledger.redeem", { name: reward.name }),
           rewardId: reward.id,
           day: today,
         });
         setCelebration({
           title: reward.name,
-          caption: "这是你自己挣来的。好好享受。",
+          caption: translate(loc, "celebration.enjoy"),
         });
-        return next;
+        return {
+          ...next,
+          redemptions: [
+            {
+              id: nid(),
+              rewardId: reward.id,
+              name: reward.name,
+              icon: reward.icon,
+              color: reward.color,
+              price: reward.price,
+              at: new Date().toISOString(),
+            },
+            ...(next.redemptions ?? []),
+          ],
+        };
       });
       return result;
     },
@@ -514,13 +614,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         result = { ok: false, reason: "broke" };
         return prev;
       }
+      const loc = prev.settings.locale ?? "zh";
       const next = pushLedger(prev, {
         amount: -SKIP_CARD_PRICE,
         kind: "skip-card",
-        label: "换一张跳过卡",
+        label: translate(loc, "ledger.skipCard"),
         day: today,
       });
-      showToast("跳过卡 +1", "earn");
+      showToast(translate(loc, "toast.skipCard"), "earn");
       return { ...next, skipCards: prev.skipCards + 1 };
     });
     return result;
@@ -541,8 +642,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (!parsed || parsed.version !== 1 || !Array.isArray(parsed.habits)) {
         return { ok: false, reason: "invalid" };
       }
-      setState(parsed);
-      applyAppearance(parsed.settings.appearance);
+      const next = normalizeState(parsed);
+      setState(next);
+      applyAppearance(next.settings.appearance);
       return { ok: true };
     } catch {
       return { ok: false, reason: "invalid" };
@@ -550,18 +652,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const resetSample = useCallback(() => {
-    const seeded = createSeed(currentDayKey(new Date(), 0));
-    setState(seeded);
-    applyAppearance(seeded.settings.appearance);
-    showToast("已恢复示例数据", "warn");
-  }, [showToast]);
+    const blank = emptyState();
+    setState(blank);
+    applyAppearance(blank.settings.appearance);
+    showToast(translate(locale, "toast.cleared"), "warn");
+  }, [locale, showToast]);
 
   const clearAll = useCallback(() => {
     const blank = emptyState();
     blank.skipCards = STARTING_SKIP_CARDS;
+    blank.settings.locale = locale;
     setState(blank);
-    showToast("已清空本地数据", "warn");
-  }, [showToast]);
+    showToast(translate(locale, "toast.cleared"), "warn");
+  }, [locale, showToast]);
 
   const value = useMemo<StoreValue>(
     () => ({
@@ -590,6 +693,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       deleteReward,
       redeem,
       buySkipCard,
+      logDay,
+      locale,
+      t,
       updateSettings,
       dismissCelebration: () => setCelebration(null),
       dismissToast: () => setToast(null),
@@ -611,6 +717,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       deleteReward,
       exportJson,
       importJson,
+      locale,
+      logDay,
       markFail,
       ready,
       redeem,
@@ -618,6 +726,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setDayNote,
       skipHabit,
       state,
+      t,
       toast,
       today,
       toggleBinary,

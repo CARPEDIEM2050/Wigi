@@ -119,6 +119,18 @@ export type LedgerEntry = {
   day?: string;
 };
 
+export type Locale = "zh" | "en";
+
+export type Redemption = {
+  id: string;
+  rewardId: string;
+  name: string;
+  icon: HabitIconId;
+  color: HabitColor;
+  price: number;
+  at: string;
+};
+
 export type Appearance = "system" | "light" | "dark";
 
 export type HabitThemeId =
@@ -134,6 +146,7 @@ export type Settings = {
   habitTheme: HabitThemeId;
   dayStartHour: number;
   weekStartsOn: 0 | 1;
+  locale: Locale;
   lastCelebratedDay?: string;
   seeded?: boolean;
 };
@@ -144,6 +157,7 @@ export type AppState = {
   completions: Completion[];
   rewards: Reward[];
   ledger: LedgerEntry[];
+  redemptions: Redemption[];
   skipCards: number;
   settings: Settings;
 };

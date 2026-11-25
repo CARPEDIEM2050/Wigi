@@ -2,6 +2,7 @@
 
 import { HabitGlyph } from "@/lib/icons";
 import { DisplayTitle, EmptyState, Screen } from "@/components/kado";
+import { StreakFlame } from "@/components/streak-flame";
 import { lastNDays, weekdayShort } from "@/lib/dates";
 import {
   activeHabits,
@@ -12,22 +13,30 @@ import {
 import { useStore } from "@/lib/store";
 import { habitColor, habitInk, isDark } from "@/lib/theme";
 import type { Habit } from "@/lib/types";
-import { Flame } from "lucide-react";
+import { useEffect, useRef } from "react";
 
 export function OverviewView() {
   const store = useStore();
+  const { t, locale } = store;
   const habits = activeHabits(store.state).filter(
     (habit) => habit.type.kind !== "task"
   );
   const days = lastNDays(store.today, 30);
+  const scroller = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const node = scroller.current;
+    if (!node) return;
+    node.scrollLeft = node.scrollWidth;
+  }, [habits.length, days.length]);
 
   if (habits.length === 0) {
     return (
       <Screen>
-        <DisplayTitle className="mb-6 pt-2">总览</DisplayTitle>
+        <DisplayTitle className="mb-6 pt-2">{t("tab.overview")}</DisplayTitle>
         <EmptyState
-          title="还没有可看的格子"
-          description="习惯出现在今天之后，这里会铺开最近三十天。"
+          title={t("overview.emptyTitle")}
+          description={t("overview.emptyBody") || undefined}
         />
       </Screen>
     );
@@ -35,24 +44,21 @@ export function OverviewView() {
 
   return (
     <Screen className="md:max-w-[960px]">
-      <DisplayTitle className="mb-6 pt-2">总览</DisplayTitle>
-      <div className="overflow-x-auto pb-4">
+      <DisplayTitle className="mb-6 pt-2">{t("tab.overview")}</DisplayTitle>
+      <div ref={scroller} className="overflow-x-auto pb-4">
         <div className="min-w-[720px]">
-          <div
-            className="mb-2 grid items-center gap-1.5 pl-[168px]"
-            style={{ gridTemplateColumns: `repeat(${days.length}, minmax(0, 1fr))` }}
-          >
+          <DayStrip count={days.length}>
             {days.map((day) => (
               <div
                 key={day}
-                className="text-center text-[10px] text-muted-foreground"
+                className="text-center text-[10px] leading-tight text-muted-foreground"
               >
-                {weekdayShort(day)}
+                {weekdayShort(day, locale)}
                 <div className="tabular-nums">{Number(day.slice(8))}</div>
               </div>
             ))}
-          </div>
-          <div className="flex flex-col gap-5">
+          </DayStrip>
+          <div className="mt-2 flex flex-col gap-5">
             {habits.map((habit) => (
               <OverviewRow key={habit.id} habit={habit} days={days} />
             ))}
@@ -60,6 +66,23 @@ export function OverviewView() {
         </div>
       </div>
     </Screen>
+  );
+}
+
+function DayStrip({
+  children,
+  count,
+}: {
+  children: React.ReactNode;
+  count: number;
+}) {
+  return (
+    <div
+      className="grid gap-1.5"
+      style={{ gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` }}
+    >
+      {children}
+    </div>
   );
 }
 
@@ -76,16 +99,14 @@ function OverviewRow({ habit, days }: { habit: Habit; days: string[] }) {
 
   return (
     <div>
-      <div className="mb-1.5 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <span style={{ color: ink }}>
-            <HabitGlyph id={habit.icon} className="size-4" />
-          </span>
-          <span className="text-[14px] font-medium">{habit.name}</span>
-        </div>
-        <p className="flex items-center gap-1 text-[12px] text-muted-foreground">
-          <Flame className="size-3 text-[oklch(0.64_0.12_65)]" />
-          {streak} · {score}%
+      <div className="sticky left-0 z-10 mb-1.5 flex w-fit max-w-[min(280px,70vw)] items-center gap-2 bg-background pr-3">
+        <span style={{ color: ink }}>
+          <HabitGlyph id={habit.icon} className="size-4" />
+        </span>
+        <span className="truncate text-[14px] font-medium">{habit.name}</span>
+        <p className="flex shrink-0 items-center gap-1 text-[12px] text-muted-foreground">
+          <StreakFlame streak={streak} />
+          {streak > 0 ? `${streak} · ${score}%` : `${score}%`}
         </p>
       </div>
       <div
@@ -94,8 +115,11 @@ function OverviewRow({ habit, days }: { habit: Habit; days: string[] }) {
       >
         {days.map((day) => {
           const row = rowState(habit, store.state.completions, day);
+          const created = habit.createdAt.slice(0, 10);
           const amount =
-            habit.type.kind === "negative"
+            day < created
+              ? 0
+              : habit.type.kind === "negative"
               ? row.status === "fail"
                 ? 0.2
                 : day <= store.today
@@ -116,23 +140,11 @@ function OverviewRow({ habit, days }: { habit: Habit; days: string[] }) {
             <button
               key={day}
               type="button"
-              aria-label={`${habit.name} ${day}`}
-              onClick={() => {
-                if (habit.type.kind === "binary" || habit.type.kind === "task") {
-                  store.toggleBinary(habit.id, day);
-                } else if (habit.type.kind === "negative") {
-                  store.markFail(habit.id, day);
-                } else if (habit.type.kind === "counter") {
-                  store.bumpCounter(habit.id, row.status === "complete" ? -row.valueToday : (habit.type.target - row.valueToday), day);
-                } else if (habit.type.kind === "timer") {
-                  if (row.status === "complete") return;
-                  store.addTimerMinutes(
-                    habit.id,
-                    Math.ceil((habit.type.targetSeconds - row.valueToday) / 60),
-                    day
-                  );
-                }
-              }}
+              aria-label={store.t("overview.aria", {
+                name: habit.name,
+                day,
+              })}
+              onClick={() => store.logDay(habit.id, day)}
               className="aspect-square rounded-[8px] transition-colors duration-200 ease-out"
               style={{ background: bg }}
             />

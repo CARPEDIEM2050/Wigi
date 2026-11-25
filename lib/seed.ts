@@ -179,11 +179,13 @@ export function createSeed(today: string): AppState {
     rewards,
     ledger: [],
     skipCards: STARTING_SKIP_CARDS,
+    redemptions: [],
     settings: {
       appearance: "system",
       habitTheme: "kado",
       dayStartHour: 0,
       weekStartsOn: 1,
+      locale: "zh",
       seeded: true,
     },
   };
@@ -238,11 +240,13 @@ export function emptyState(): AppState {
     rewards: [],
     ledger: [],
     skipCards: STARTING_SKIP_CARDS,
+    redemptions: [],
     settings: {
       appearance: "system",
       habitTheme: "kado",
       dayStartHour: 0,
       weekStartsOn: 1,
+      locale: "zh",
     },
   };
 }

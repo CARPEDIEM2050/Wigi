@@ -1,15 +1,9 @@
 "use client";
 
+import { FormScreen } from "@/components/form-screen";
 import { ColorDot } from "@/components/habit-mark";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
 import { HabitGlyph } from "@/lib/icons";
 import { useStore } from "@/lib/store";
 import { habitInk, isDark } from "@/lib/theme";
@@ -37,14 +31,6 @@ const REWARD_ICONS: HabitIconId[] = [
   "leaf",
 ];
 
-const PRICE_PRESETS = [
-  { price: 8, label: "小" },
-  { price: 12, label: "小+" },
-  { price: 25, label: "中" },
-  { price: 80, label: "大" },
-  { price: 160, label: "目标" },
-];
-
 export function RewardFormSheet({
   open,
   onOpenChange,
@@ -55,6 +41,7 @@ export function RewardFormSheet({
   reward?: Reward;
 }) {
   const store = useStore();
+  const { t } = store;
   const theme = store.state.settings.habitTheme;
   const [name, setName] = useState(reward?.name ?? "");
   const [price, setPrice] = useState(reward?.price ?? 10);
@@ -82,109 +69,78 @@ export function RewardFormSheet({
   };
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        side="bottom"
-        className="max-h-[92vh] overflow-y-auto rounded-t-[20px] bg-background"
-      >
-        <SheetHeader className="flex-row items-center justify-between space-y-0 px-2">
-          <Button variant="ghost" onClick={() => onOpenChange(false)}>
-            取消
-          </Button>
-          <SheetTitle className="text-[15px] font-medium">
-            {reward ? "编辑奖励" : "新奖励"}
-          </SheetTitle>
-          <Button
-            variant="ghost"
-            className="text-primary"
-            disabled={!name.trim() || price < 1}
-            onClick={save}
-          >
-            存储
-          </Button>
-        </SheetHeader>
-        <div className="flex flex-col gap-5 px-4 pb-8">
-          <Input
-            autoFocus
-            placeholder="比如：一杯好咖啡"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            className="h-12 rounded-[10px] border-0 bg-card text-[16px]"
-          />
-          <section>
-            <Label className="mb-2 text-muted-foreground">外观</Label>
-            <div className="rounded-[10px] bg-card p-3">
-              <div className="flex justify-between">
-                {HABIT_COLOR_IDS.map((id) => (
-                  <ColorDot
-                    key={id}
-                    color={id}
-                    theme={theme}
-                    selected={color === id}
-                    onClick={() => setColor(id)}
-                  />
-                ))}
-              </div>
-              <div className="mt-3 grid grid-cols-6 gap-2">
-                {REWARD_ICONS.map((id) => (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => setIcon(id)}
-                    className={cn(
-                      "flex size-11 items-center justify-center rounded-[10px] bg-background",
-                      icon === id ? "ring-1 ring-primary" : ""
-                    )}
-                    style={{
-                      color: habitInk(color, theme, isDark()),
-                    }}
-                  >
-                    <HabitGlyph id={id} className="size-5" />
-                  </button>
-                ))}
-              </div>
+    <FormScreen
+      open={open}
+      title={reward ? t("rewards.formEdit") : t("rewards.formNew")}
+      cancelLabel={t("habit.cancel")}
+      saveLabel={t("habit.save")}
+      saveDisabled={!name.trim() || price < 1}
+      onCancel={() => onOpenChange(false)}
+      onSave={save}
+    >
+      <div className="flex flex-col gap-5">
+        <Input
+          autoFocus
+          placeholder={t("rewards.placeholder")}
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          className="h-12 rounded-[18px] border-0 bg-card text-[16px]"
+        />
+        <section>
+          <Label className="mb-2 text-muted-foreground">
+            {t("habit.appearance")}
+          </Label>
+          <div className="rounded-[18px] bg-card p-3">
+            <div className="flex justify-between">
+              {HABIT_COLOR_IDS.map((id) => (
+                <ColorDot
+                  key={id}
+                  color={id}
+                  theme={theme}
+                  selected={color === id}
+                  onClick={() => setColor(id)}
+                />
+              ))}
             </div>
-          </section>
-          <section>
-            <Label className="mb-2 text-muted-foreground">价格 · 奖励币</Label>
-            <div className="grid grid-cols-5 gap-2">
-              {PRICE_PRESETS.map((preset) => (
+            <div className="mt-3 grid grid-cols-6 gap-2">
+              {REWARD_ICONS.map((id) => (
                 <button
-                  key={preset.price}
+                  key={id}
                   type="button"
-                  onClick={() => setPrice(preset.price)}
+                  onClick={() => setIcon(id)}
                   className={cn(
-                    "rounded-[10px] bg-card py-3 text-center",
-                    price === preset.price ? "ring-1 ring-primary" : ""
+                    "flex size-11 items-center justify-center rounded-[10px] bg-background",
+                    icon === id ? "ring-1 ring-primary" : ""
                   )}
+                  style={{
+                    color: habitInk(color, theme, isDark()),
+                  }}
                 >
-                  <div className="font-display text-[20px] leading-none">
-                    {preset.price}
-                  </div>
-                  <div className="mt-1 text-[11px] text-muted-foreground">
-                    {preset.label}
-                  </div>
+                  <HabitGlyph id={id} className="size-5" />
                 </button>
               ))}
             </div>
-            <div className="mt-2 flex h-12 items-center justify-between rounded-[10px] bg-card px-3">
-              <span className="text-[15px]">自定义</span>
-              <Input
-                type="number"
-                min={1}
-                value={price}
-                onChange={(event) =>
-                  setPrice(Math.max(1, Number(event.target.value) || 1))
-                }
-                className="h-9 w-24 border-0 bg-transparent text-right tabular-nums"
-              />
-            </div>
-            <p className="mt-2 text-[12px] leading-relaxed text-muted-foreground">
-              用「几天的努力」来定价，而不是用钱。小奖励大约一天，中等大约半周，大奖励两到四周。
-            </p>
-          </section>
-        </div>
-      </SheetContent>
-    </Sheet>
+          </div>
+        </section>
+        <section>
+          <Label className="mb-2 text-muted-foreground">
+            {t("rewards.priceLabel")}
+          </Label>
+          <div className="flex h-12 items-center justify-between rounded-[18px] bg-card px-3">
+            <span className="text-[15px]">{t("rewards.priceLabel")}</span>
+            <Input
+              type="number"
+              min={1}
+              inputMode="numeric"
+              value={price}
+              onChange={(event) =>
+                setPrice(Math.max(1, Number(event.target.value) || 1))
+              }
+              className="h-9 w-24 border-0 bg-transparent text-right tabular-nums"
+            />
+          </div>
+        </section>
+      </div>
+    </FormScreen>
   );
 }

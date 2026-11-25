@@ -68,12 +68,11 @@ export function CelebrationOverlay({
       <p className="font-display text-[40px] leading-[1.05] tracking-[-0.4px] text-foreground">
         {title}
       </p>
-      <p className="mt-3 max-w-sm text-[16px] leading-relaxed text-muted-foreground">
-        {caption}
-      </p>
-      <p className="mt-8 text-[12px] tracking-wide text-muted-foreground">
-        点任意处继续
-      </p>
+      {caption ? (
+        <p className="mt-3 max-w-sm text-[16px] leading-relaxed text-muted-foreground">
+          {caption}
+        </p>
+      ) : null}
     </button>
   );
 }

@@ -5,18 +5,19 @@ import { OverviewView } from "@/components/overview-view";
 import { RewardsView } from "@/components/rewards-view";
 import { SettingsView } from "@/components/settings-view";
 import { TodayView } from "@/components/today-view";
+import type { MessageKey } from "@/lib/i18n";
 import { useStore } from "@/lib/store";
 import { ClipboardList, Coins, LayoutGrid, Settings } from "lucide-react";
 import { useEffect, useState } from "react";
 
-const TABS = [
-  { id: "today", label: "今天", Icon: ClipboardList },
-  { id: "overview", label: "总览", Icon: LayoutGrid },
-  { id: "rewards", label: "奖励", Icon: Coins },
-  { id: "settings", label: "设置", Icon: Settings },
-] as const;
+const TABS: { id: TabId; label: MessageKey; Icon: typeof ClipboardList }[] = [
+  { id: "today", label: "tab.today", Icon: ClipboardList },
+  { id: "overview", label: "tab.overview", Icon: LayoutGrid },
+  { id: "rewards", label: "tab.rewards", Icon: Coins },
+  { id: "settings", label: "tab.settings", Icon: Settings },
+];
 
-type TabId = (typeof TABS)[number]["id"];
+type TabId = "today" | "overview" | "rewards" | "settings";
 
 export function AppShell() {
   const store = useStore();
@@ -37,7 +38,7 @@ export function AppShell() {
         <p className="font-display text-[36px] tracking-[-0.4px] text-foreground">
           Kadō
         </p>
-        <p className="mt-2 text-[13px] text-muted-foreground">稼働 · 打卡入账</p>
+        <p className="mt-2 text-[13px] text-muted-foreground">稼働</p>
       </div>
     );
   }
@@ -90,6 +91,7 @@ function TabBar({
   onChange: (tab: TabId) => void;
   floating: boolean;
 }) {
+  const { t } = useStore();
   return (
     <nav
       className={
@@ -101,8 +103,8 @@ function TabBar({
       <div
         className={
           floating
-            ? "pointer-events-auto flex items-center gap-1 rounded-full border border-border bg-card/95 px-2 py-1.5 shadow-[0_10px_40px_rgba(27,26,23,0.12)] backdrop-blur"
-            : "flex items-center gap-1 rounded-full border border-border bg-card px-2 py-1.5"
+            ? "pointer-events-auto flex items-center gap-0.5 rounded-full border border-border bg-card px-1.5 py-1 shadow-[0_10px_40px_rgba(27,26,23,0.12)]"
+            : "flex items-center gap-0.5 rounded-full border border-border bg-card px-1.5 py-1"
         }
       >
         {TABS.map(({ id, label, Icon }) => {
@@ -114,12 +116,14 @@ function TabBar({
               onClick={() => onChange(id)}
               className={
                 active
-                  ? "flex h-11 items-center gap-1.5 rounded-full bg-accent px-3.5 text-[13px] font-medium text-primary"
-                  : "flex h-11 items-center gap-1.5 rounded-full px-3.5 text-[13px] text-muted-foreground"
+                  ? "flex min-w-[4.5rem] flex-col items-center gap-0.5 rounded-full bg-accent px-3 py-1.5 text-primary"
+                  : "flex min-w-[4.5rem] flex-col items-center gap-0.5 rounded-full px-3 py-1.5 text-muted-foreground"
               }
             >
               <Icon className="size-4" strokeWidth={1.8} />
-              {label}
+              <span className="text-[11px] font-medium leading-none">
+                {t(label)}
+              </span>
             </button>
           );
         })}

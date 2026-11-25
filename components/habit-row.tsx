@@ -1,6 +1,7 @@
 "use client";
 
 import { CheckControl, HabitMark } from "@/components/habit-mark";
+import { StreakFlame } from "@/components/streak-flame";
 import {
   currentStreak,
   formatTimer,
@@ -12,7 +13,7 @@ import { useStore } from "@/lib/store";
 import { habitColor, habitInk, isDark } from "@/lib/theme";
 import type { Habit } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { ChevronRight, Flame, Minus, Plus } from "lucide-react";
+import { ChevronRight, Minus, Plus } from "lucide-react";
 import { useRef } from "react";
 
 export function HabitRow({
@@ -50,8 +51,9 @@ export function HabitRow({
 
   return (
     <div
+      data-row
       className={cn(
-        "flex items-center gap-3 px-3 py-2.5 transition-colors duration-200 ease-out",
+        "flex items-center gap-3 px-3.5 py-3.5 transition-colors duration-200 ease-out",
         selected ? "bg-accent" : "bg-transparent"
       )}
       onClick={onOpen}
@@ -80,17 +82,19 @@ export function HabitRow({
         <p className="truncate text-[15px] font-medium text-foreground">
           {habit.name}
         </p>
-        <p className="mt-0.5 flex items-center gap-1.5 text-[12px] text-muted-foreground">
-          <Flame className="size-3 text-[oklch(0.64_0.12_65)]" />
+        <p className="mt-0.5 flex items-center gap-1 text-[12px] text-muted-foreground">
+          <StreakFlame streak={streak} />
           <span>
-            {streak} · {score}%
+            {streak > 0 ? `${streak} · ${score}%` : `${score}%`}
           </span>
-          <span className="text-primary">· {habit.coins} 币</span>
         </p>
       </div>
       <Trailing
         habit={habit}
         row={row}
+        checkLabel={row.status === "complete" ? store.t("habit.uncheck") : store.t("habit.check")}
+        slippedLabel={store.t("habit.slipped")}
+        skippedLabel={store.t("habit.skipped")}
         onToggle={() => store.toggleBinary(habit.id)}
         onInc={() => store.bumpCounter(habit.id, 1)}
         onDec={() => store.bumpCounter(habit.id, -1)}
@@ -106,6 +110,9 @@ export function HabitRow({
 function Trailing({
   habit,
   row,
+  checkLabel,
+  slippedLabel,
+  skippedLabel,
   onToggle,
   onInc,
   onDec,
@@ -113,6 +120,9 @@ function Trailing({
 }: {
   habit: Habit;
   row: RowState;
+  checkLabel: string;
+  slippedLabel: string;
+  skippedLabel: string;
   onToggle: () => void;
   onInc: () => void;
   onDec: () => void;
@@ -164,11 +174,11 @@ function Trailing({
         className={cn(
           "h-7 rounded-full px-2.5 text-[12px] font-medium",
           row.status === "fail"
-            ? "bg-[color-mix(in_oklab,oklch(0.60_0.14_30)_20%,var(--background))] text-[oklch(0.52_0.14_30)]"
-            : "bg-transparent text-[oklch(0.52_0.14_30)] ring-1 ring-[color-mix(in_oklab,oklch(0.60_0.14_30)_36%,transparent)]"
+            ? "bg-accent text-primary"
+            : "bg-transparent text-primary ring-1 ring-primary/25"
         )}
       >
-        破戒
+        {slippedLabel}
       </button>
     );
   }
@@ -176,7 +186,7 @@ function Trailing({
   if (row.status === "skip") {
     return (
       <span className="h-7 rounded-full bg-muted px-2.5 text-[12px] font-medium text-muted-foreground">
-        已跳过
+        {skippedLabel}
       </span>
     );
   }
@@ -187,7 +197,7 @@ function Trailing({
       theme={theme}
       complete={row.status === "complete"}
       onClick={onToggle}
-      label={row.status === "complete" ? "撤销打卡" : "打卡"}
+      label={checkLabel}
     />
   );
 }
