@@ -33,9 +33,11 @@ public struct LockRectangularView: View {
                         .fixedSize(horizontal: true, vertical: false)
                     scoreBar(progress: row.progress)
                         .frame(maxWidth: .infinity)
-                    Text("\(row.scorePercent)%")
-                        .font(.caption2.monospacedDigit())
-                        .fixedSize(horizontal: true, vertical: false)
+                    if WigiFeatures.showsScore {
+                        Text("\(row.scorePercent)%")
+                            .font(.caption2.monospacedDigit())
+                            .fixedSize(horizontal: true, vertical: false)
+                    }
                 }
             }
             Spacer(minLength: 0)

@@ -404,6 +404,9 @@ struct HabitRowView: View {
             return ""
         case .counter(let target):
             let v = Int(state.valueToday ?? 0)
+            if target <= 0 {
+                return "\(v)"
+            }
             return String(localized: "\(v) of \(Int(target))")
         case .timer(let targetSeconds):
             let t = Int(targetSeconds / 60)
@@ -413,16 +416,24 @@ struct HabitRowView: View {
 
     private var accessibilityValueText: String {
         let progress = accessibilityProgressText
-        if progress.isEmpty {
-            if streak > 0 {
-                return String(localized: "Streak \(streak), score \(scorePercent) percent")
+        if WigiFeatures.showsScore {
+            if progress.isEmpty {
+                if streak > 0 {
+                    return String(localized: "Streak \(streak), score \(scorePercent) percent")
+                }
+                return String(localized: "Score \(scorePercent) percent")
             }
-            return String(localized: "Score \(scorePercent) percent")
+            if streak > 0 {
+                return String(localized: "\(progress), streak \(streak), score \(scorePercent) percent")
+            }
+            return String(localized: "\(progress), score \(scorePercent) percent")
         }
-        if streak > 0 {
-            return String(localized: "\(progress), streak \(streak), score \(scorePercent) percent")
+        if progress.isEmpty {
+            return streak > 0 ? String(localized: "Streak \(streak)") : ""
         }
-        return String(localized: "\(progress), score \(scorePercent) percent")
+        return streak > 0
+            ? String(localized: "\(progress), streak \(streak)")
+            : progress
     }
 }
 

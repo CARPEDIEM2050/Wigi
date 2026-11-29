@@ -242,9 +242,3 @@ public extension KadoSchemaV5 {
         }
     }
 }
-
-public typealias HabitRecord = KadoSchemaV5.HabitRecord
-public typealias CompletionRecord = KadoSchemaV5.CompletionRecord
-public typealias RewardRecord = KadoSchemaV5.RewardRecord
-public typealias LedgerEntryRecord = KadoSchemaV5.LedgerEntryRecord
-public typealias RedemptionRecord = KadoSchemaV5.RedemptionRecord

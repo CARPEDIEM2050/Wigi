@@ -2,28 +2,10 @@ import SwiftData
 import SwiftUI
 import KadoCore
 
-/// Overview tab: habits × days matrix.
+/// Overview tab: a week of day cells, or a year heatmap.
 ///
-/// Layout (single horizontal scroll):
-/// - One full-width `ScrollView(.horizontal)` holds a VStack that,
-///   per habit, alternates a clear "name" spacer and a cells row.
-///   Every cell row moves together because there's only one scroll
-///   state.
-/// - A sibling VStack overlays the scroll view with the habit
-///   labels, positioned over the clear spacer rows. It has a
-///   transparent background and `.allowsHitTesting(false)` so the
-///   scroll + cell taps still reach the layer below.
-/// - Outer `ScrollView(.vertical)` keeps the "Overview" title
-///   collapsing like Today and Settings.
-///
-/// Tapping a cell opens `DayEditPopover` on that (habit × day). The
-/// popover is fed value snapshots — the same `Completion` array the
-/// matrix is computed from — and its callbacks resolve the live
-/// `HabitRecord` from `records` only inside the mutation, never a
-/// fetch. That is what keeps the matrix following its own edits: a
-/// view mutating through the `@Query` it rendered from re-renders on
-/// a value-only save (issues #80, #124), and nothing retained across renders holds a
-/// record that a container swap could invalidate (issue #63).
+/// Week cells still open `DayEditPopover`. Tapping a habit name pushes
+/// the detail screen. Heatmap cells are display-only.
 struct OverviewView: View {
     @Environment(\.habitTheme) private var habitTheme
     @Query(
@@ -39,34 +21,52 @@ struct OverviewView: View {
     @Environment(\.habitScoreCalculator) private var scoreCalculator
     @Environment(\.modelContext) private var modelContext
 
+    private enum OverviewMode: Hashable {
+        case week, heatmap
+    }
+
+    @State private var mode: OverviewMode = .week
+    @State private var path = NavigationPath()
     @State private var selection: CellSelection?
     @State private var showingNewHabit = false
-    /// The latest popover step, for the haptic — recorded at the
-    /// mutation site, as on the detail screen.
     @State private var quickLog: QuickLogEvent?
 
-    private static let dayWindow = 30
     private static let cellSize: CGFloat = 36
     private static let cellSpacing: CGFloat = 6
-    private static let labelHeight: CGFloat = 28
-    private static let labelBottomPadding: CGFloat = 8
-    private static let rowGap: CGFloat = 12
-    private static let headerHeight: CGFloat = 40
+    private static let heatmapMinCell: CGFloat = 6
+    private static let heatmapRowGap: CGFloat = 3
 
-    /// The cell whose popover is up. Addressed by id and day only: the
-    /// popover reads its value from the current render, so nothing
-    /// captured at tap time can go stale under it.
     struct CellSelection: Equatable {
         let habitID: UUID
         let date: Date
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(Color.kadoBackground.ignoresSafeArea())
                 .navigationTitle("Overview")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    if !records.isEmpty {
+                        ToolbarItem(placement: .primaryAction) {
+                            Button {
+                                mode = mode == .week ? .heatmap : .week
+                            } label: {
+                                Image(systemName: mode == .week ? "square.grid.3x3" : "calendar")
+                            }
+                            .accessibilityLabel(
+                                mode == .week
+                                    ? String(localized: "Show heatmap")
+                                    : String(localized: "Show week")
+                            )
+                        }
+                    }
+                }
+                .navigationDestination(for: HabitRoute.self) { route in
+                    HabitDetailLoader(habitID: route.id)
+                }
                 .sheet(isPresented: $showingNewHabit) {
                     NewHabitFormView(model: NewHabitFormModel())
                 }
@@ -78,7 +78,12 @@ struct OverviewView: View {
         if records.isEmpty {
             emptyState
         } else {
-            matrix
+            switch mode {
+            case .week:
+                weekView
+            case .heatmap:
+                heatmapView
+            }
         }
     }
 
@@ -97,12 +102,23 @@ struct OverviewView: View {
         }
     }
 
-    private var matrix: some View {
-        let today = calendar.startOfDay(for: now)
-        let days = dayRange(endingAt: today)
-        let snapshots = records.map { record -> (Habit, [Completion]) in
+    private var snapshots: [(Habit, [Completion])] {
+        records.map { record in
             (record.snapshot, (record.completions ?? []).compactMap(\.snapshot))
         }
+    }
+
+    private var metrics: [UUID: (streak: Int, scorePercent: Int)] {
+        Dictionary(uniqueKeysWithValues: snapshots.map { (habit, comps) in
+            let streak = streakCalculator.current(for: habit, completions: comps, asOf: now)
+            let score = scoreCalculator.currentScore(for: habit, completions: comps, asOf: now)
+            return (habit.id, (streak: streak, scorePercent: Int((score * 100).rounded())))
+        })
+    }
+
+    private var weekView: some View {
+        let today = calendar.startOfDay(for: now)
+        let days = Self.daysOfCurrentWeek(containing: today, calendar: calendar)
         let habits = snapshots.map(\.0)
         let completions = snapshots.flatMap(\.1)
         let rows = OverviewMatrix.compute(
@@ -113,20 +129,31 @@ struct OverviewView: View {
             calendar: calendar,
             frequencyEvaluator: frequencyEvaluator
         )
-        let metrics = Dictionary(uniqueKeysWithValues: snapshots.map { (habit, comps) in
-            let streak = streakCalculator.current(for: habit, completions: comps, asOf: now)
-            let score = scoreCalculator.currentScore(for: habit, completions: comps, asOf: now)
-            return (habit.id, (streak: streak, scorePercent: Int((score * 100).rounded())))
-        })
-        // What the popover reads its value from — the same snapshots the
-        // cells were drawn from, so the two can't disagree.
         let completionsByHabit = Dictionary(uniqueKeysWithValues: snapshots.map { ($0.id, $1) })
+        let metrics = self.metrics
 
         return ScrollView(.vertical) {
-            ZStack(alignment: .topLeading) {
-                scrollingCells(rows: rows, days: days, completionsByHabit: completionsByHabit)
-                labelsOverlay(rows: rows, metrics: metrics)
+            VStack(alignment: .leading, spacing: 16) {
+                HStack(spacing: Self.cellSpacing) {
+                    ForEach(days, id: \.self) { day in
+                        DayColumnHeader(date: day, width: Self.cellSize)
+                    }
+                }
+                .frame(maxWidth: .infinity)
+
+                ForEach(rows, id: \.habit.id) { row in
+                    VStack(alignment: .leading, spacing: 8) {
+                        habitHeader(row.habit, metrics: metrics)
+                        cellRow(
+                            row,
+                            days: days,
+                            today: today,
+                            completions: completionsByHabit[row.habit.id] ?? []
+                        )
+                    }
+                }
             }
+            .padding(.horizontal, 16)
             .padding(.vertical, 8)
         }
         .scrollContentBackground(.hidden)
@@ -134,11 +161,136 @@ struct OverviewView: View {
         .quickLogFeedback(quickLog)
     }
 
-    /// Binding that reflects whether a specific (habit, date) cell is
-    /// the currently selected one. Used to attach `.popover` per-cell
-    /// so the popover anchors to the tapped button rather than the
-    /// whole matrix. Days compare by calendar day, as the detail
-    /// calendar's binding does, not by instant.
+    private var heatmapView: some View {
+        let today = calendar.startOfDay(for: now)
+        let year = calendar.component(.year, from: today)
+        let days = Self.daysOfYear(year, calendar: calendar)
+        let habits = snapshots.map(\.0)
+        let completions = snapshots.flatMap(\.1)
+        let rows = OverviewMatrix.compute(
+            habits: habits,
+            completions: completions,
+            days: days,
+            today: today,
+            calendar: calendar,
+            frequencyEvaluator: frequencyEvaluator
+        )
+        let metrics = self.metrics
+
+        return GeometryReader { geo in
+            let contentWidth = max(0, geo.size.width - 32)
+            let columns = heatmapColumnCount(days: days)
+            let cell = min(
+                12,
+                max(Self.heatmapMinCell, (contentWidth - CGFloat(max(0, columns - 1))) / CGFloat(max(1, columns)))
+            )
+            ScrollView(.vertical) {
+                VStack(alignment: .leading, spacing: 20) {
+                    ForEach(rows, id: \.habit.id) { row in
+                        VStack(alignment: .leading, spacing: 10) {
+                            habitHeader(row.habit, metrics: metrics)
+                            heatmapGrid(row: row, days: days, cellSize: cell)
+                                .frame(height: 7 * cell + 6 * Self.heatmapRowGap)
+                        }
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
+            }
+            .scrollContentBackground(.hidden)
+        }
+        .background(Color.kadoBackground.ignoresSafeArea())
+    }
+
+    private func habitHeader(
+        _ habit: Habit,
+        metrics: [UUID: (streak: Int, scorePercent: Int)]
+    ) -> some View {
+        Button {
+            path.append(HabitRoute(id: habit.id))
+        } label: {
+            HStack(spacing: 8) {
+                Image(systemName: habit.icon)
+                    .font(.callout.weight(.semibold))
+                    .foregroundStyle(habit.color.color(in: habitTheme))
+                Text(habit.name)
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(Color.kadoForeground)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                    .accessibilityIdentifier(
+                        AccessibilityID.Overview.habitLabel(habit.id)
+                    )
+                Spacer(minLength: 8)
+                if let m = metrics[habit.id] {
+                    MetricsChip(streak: m.streak, scorePercent: m.scorePercent)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(Text("Opens habit details."))
+    }
+
+    private func cellRow(
+        _ row: MatrixRow,
+        days: [Date],
+        today: Date,
+        completions: [Completion]
+    ) -> some View {
+        HStack(spacing: Self.cellSpacing) {
+            ForEach(Array(zip(days, row.days).enumerated()), id: \.offset) { _, pair in
+                let (day, cell) = pair
+                matrixCell(
+                    row: row,
+                    day: day,
+                    cell: cell,
+                    today: today,
+                    completions: completions
+                )
+            }
+        }
+        .frame(height: Self.cellSize)
+        .frame(maxWidth: .infinity)
+    }
+
+    private func heatmapGrid(row: MatrixRow, days: [Date], cellSize: CGFloat) -> some View {
+        let columns = heatmapWeeks(days: days, cells: row.days)
+        return HStack(alignment: .top, spacing: 1) {
+            ForEach(Array(columns.enumerated()), id: \.offset) { _, week in
+                VStack(spacing: Self.heatmapRowGap) {
+                    ForEach(0..<7, id: \.self) { index in
+                        if index < week.count, let item = week[index] {
+                            MatrixCell(state: item.cell, color: row.habit.color, size: cellSize)
+                        } else {
+                            Color.clear.frame(width: cellSize, height: cellSize)
+                        }
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityHidden(true)
+    }
+
+    private func heatmapColumnCount(days: [Date]) -> Int {
+        heatmapWeeks(days: days, cells: Array(repeating: DayCell.notDue, count: days.count)).count
+    }
+
+    private func heatmapWeeks(
+        days: [Date],
+        cells: [DayCell]
+    ) -> [[(day: Date, cell: DayCell)?]] {
+        guard let first = days.first else { return [] }
+        let weekday = calendar.component(.weekday, from: first)
+        let pad = (weekday - calendar.firstWeekday + 7) % 7
+        var padded: [(day: Date, cell: DayCell)?] = Array(repeating: nil, count: pad)
+        padded += zip(days, cells).map { (day: $0.0, cell: $0.1) }
+        while padded.count % 7 != 0 { padded.append(nil) }
+        return stride(from: 0, to: padded.count, by: 7).map { start in
+            Array(padded[start..<(start + 7)])
+        }
+    }
+
     private func isSelected(habitID: UUID, date: Date) -> Bool {
         guard let sel = selection else { return false }
         return sel.habitID == habitID && calendar.isDate(sel.date, inSameDayAs: date)
@@ -158,121 +310,20 @@ struct OverviewView: View {
         )
     }
 
-    private func scrollingCells(
-        rows: [MatrixRow],
-        days: [Date],
-        completionsByHabit: [UUID: [Completion]]
-    ) -> some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            VStack(alignment: .leading, spacing: 0) {
-                // Date column headers — scroll horizontally with the cells.
-                HStack(spacing: Self.cellSpacing) {
-                    ForEach(days, id: \.self) { day in
-                        DayColumnHeader(date: day, width: Self.cellSize)
-                    }
-                }
-                .frame(height: Self.headerHeight)
-
-                Color.clear.frame(height: Self.rowGap)
-
-                ForEach(rows, id: \.habit.id) { row in
-                    // Transparent spacer where the label + padding overlay.
-                    Color.clear.frame(height: Self.labelHeight + Self.labelBottomPadding)
-                    cellRow(row, days: days, completions: completionsByHabit[row.habit.id] ?? [])
-                    if row.habit.id != rows.last?.habit.id {
-                        Color.clear.frame(height: Self.rowGap)
-                    }
-                }
-            }
-            .padding(.horizontal, 16)
-        }
-        .defaultScrollAnchor(.trailing)
-    }
-
-    private func labelsOverlay(
-        rows: [MatrixRow],
-        metrics: [UUID: (streak: Int, scorePercent: Int)]
-    ) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            // Match the date-header row + its trailing gap so the first
-            // label lands in the first habit's spacer slot.
-            Color.clear.frame(height: Self.headerHeight + Self.rowGap)
-
-            ForEach(rows, id: \.habit.id) { row in
-                HStack(spacing: 8) {
-                    Image(systemName: row.habit.icon)
-                        .font(.callout.weight(.semibold))
-                        .foregroundStyle(row.habit.color.color(in: habitTheme))
-                    Text(row.habit.name)
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(Color.kadoForeground)
-                        .lineLimit(1)
-                        .truncationMode(.tail)
-                        // On the `Text` rather than the enclosing
-                        // `HStack`: an identifier on the row would be
-                        // stamped over the `MetricsChip` beside it.
-                        .accessibilityIdentifier(
-                            AccessibilityID.Overview.habitLabel(row.habit.id)
-                        )
-                    Spacer(minLength: 8)
-                    if let m = metrics[row.habit.id] {
-                        MetricsChip(streak: m.streak, scorePercent: m.scorePercent)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .frame(height: Self.labelHeight)
-
-                // Spacer for the breathing room below the name + the
-                // cell row itself, so the next label lines up with the
-                // next habit's spacer slot.
-                Color.clear.frame(height: Self.labelBottomPadding + Self.cellSize)
-                if row.habit.id != rows.last?.habit.id {
-                    Color.clear.frame(height: Self.rowGap)
-                }
-            }
-        }
-        .padding(.horizontal, 16)
-        .allowsHitTesting(false)
-    }
-
-    private func cellRow(_ row: MatrixRow, days: [Date], completions: [Completion]) -> some View {
-        HStack(spacing: Self.cellSpacing) {
-            ForEach(Array(zip(days, row.days).enumerated()), id: \.offset) { offset, pair in
-                let (day, cell) = pair
-                matrixCell(
-                    row: row,
-                    day: day,
-                    cell: cell,
-                    daysAgo: days.count - 1 - offset,
-                    completions: completions
-                )
-            }
-        }
-        .frame(height: Self.cellSize)
-    }
-
-    /// Grey cells inside the tracked range open the editor — a day the
-    /// schedule didn't ask for can still be logged, as on the detail
-    /// calendar. A day before the habit's start does not: logging it
-    /// would quietly move the start back and turn the month in between
-    /// into misses (issue #104). Back-dating stays on the detail
-    /// calendar, which says so before it happens. The window ends
-    /// today, so `.future` never reaches this row.
-    ///
-    /// The cell whose popover is up stays a button whatever its state.
-    /// Stepping a habit's earliest day down to zero moves the start
-    /// past it and turns it `.beforeStart` under the open popover;
-    /// swapping the branch then would tear the popover down mid-edit,
-    /// with no way back from the Overview.
     @ViewBuilder
     private func matrixCell(
         row: MatrixRow,
         day: Date,
         cell: DayCell,
-        daysAgo: Int,
+        today: Date,
         completions: [Completion]
     ) -> some View {
         let label = Self.accessibilityLabel(habit: row.habit, date: day, cell: cell, calendar: calendar)
+        let daysAgo = calendar.dateComponents(
+            [.day],
+            from: calendar.startOfDay(for: day),
+            to: today
+        ).day ?? 0
         let identifier = AccessibilityID.Overview.cell(row.habit.id, daysAgo: daysAgo)
         let visual = MatrixCell(state: cell, color: row.habit.color, size: Self.cellSize)
         if cell.isEditable || isSelected(habitID: row.habit.id, date: day) {
@@ -296,9 +347,6 @@ struct OverviewView: View {
         }
     }
 
-    /// The editor for one cell, fed from the render's value snapshots.
-    /// Kept out of `cellRow` so the type-checker has one closure fewer
-    /// to fit inside the `ForEach`.
     private func dayEditPopover(
         for habit: Habit,
         on day: Date,
@@ -306,9 +354,6 @@ struct OverviewView: View {
         completions: [Completion]
     ) -> some View {
         let completion = completions.first { calendar.isDate($0.date, inSameDayAs: day) }
-        // A pre-start day can still get here — it holds a record, or
-        // was stepped to zero under this popover — so it carries the
-        // detail calendar's warning, which replaces "Not scheduled".
         let backdatesStart = habit.loggingBackdatesStart(
             on: day, completions: completions, calendar: calendar
         )
@@ -339,9 +384,6 @@ struct OverviewView: View {
 
     private var dayEditor: DayCompletionEditor { DayCompletionEditor(calendar: calendar) }
 
-    /// The live record behind a cell, resolved against the query that
-    /// is mounted now. Called from the mutations only, never from a
-    /// render — see the type comment.
     private func record(for habit: Habit) -> HabitRecord? {
         records.first { $0.id == habit.id }
     }
@@ -382,14 +424,33 @@ struct OverviewView: View {
         dayEditor.setNote(note, for: record, on: day, in: modelContext)
     }
 
-    private func dayRange(endingAt today: Date) -> [Date] {
-        (0..<Self.dayWindow).reversed().compactMap { offset in
-            calendar.date(byAdding: .day, value: -offset, to: today)
+    static func daysOfCurrentWeek(containing today: Date, calendar: Calendar) -> [Date] {
+        let todayStart = calendar.startOfDay(for: today)
+        let weekday = calendar.component(.weekday, from: todayStart)
+        let offset = (weekday - calendar.firstWeekday + 7) % 7
+        guard let start = calendar.date(byAdding: .day, value: -offset, to: todayStart) else {
+            return []
         }
+        return (0..<7).compactMap { calendar.date(byAdding: .day, value: $0, to: start) }
+            .map { calendar.startOfDay(for: $0) }
     }
 
-    /// Composes a per-cell VoiceOver label:
-    /// `"{habit}, {localized date}, {state}"`.
+    static func daysOfYear(_ year: Int, calendar: Calendar) -> [Date] {
+        var components = DateComponents()
+        components.year = year
+        components.month = 1
+        components.day = 1
+        guard let start = calendar.date(from: components) else { return [] }
+        var days: [Date] = []
+        var day = calendar.startOfDay(for: start)
+        while calendar.component(.year, from: day) == year {
+            days.append(day)
+            guard let next = calendar.date(byAdding: .day, value: 1, to: day) else { break }
+            day = next
+        }
+        return days
+    }
+
     private static func accessibilityLabel(
         habit: Habit,
         date: Date,
@@ -413,8 +474,6 @@ struct OverviewView: View {
         case .scored(let s):
             state = completionPhrase(for: s)
         case .offSchedule(let s):
-            // The hollow cell is a purely visual distinction, so
-            // VoiceOver has to say it out loud.
             state = String(
                 localized: "\(completionPhrase(for: s)), off schedule",
                 comment: "Overview cell state for a day logged outside the habit's schedule. Argument: the completion phrase, e.g. 'completed'."
@@ -423,8 +482,6 @@ struct OverviewView: View {
         return "\(habit.name), \(dateString), \(state)"
     }
 
-    /// Shared wording for a day's value, used on its own for
-    /// scheduled days and embedded in the off-schedule phrasing.
     private static func completionPhrase(for value: Double) -> String {
         if value >= 1.0 {
             return String(localized: "completed")

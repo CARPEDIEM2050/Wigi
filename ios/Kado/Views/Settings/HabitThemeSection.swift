@@ -8,9 +8,9 @@ import KadoCore
 /// purple), and the theme decides what that slot looks like, so
 /// switching back is lossless. Kadō is the default; Classic is the
 /// system hues habits wore before #89, brought back for the people who
-/// preferred them. Both are free; the rest come with the Supporter
-/// pack (#113). Each row draws its own eight slots, so the choice is
-/// visible before it's made — locked ones included.
+/// preferred them. Every theme is free in this sideload fork. Each
+/// row draws its own eight slots, so the choice is visible before
+/// it's made.
 struct HabitThemeSection: View {
     @AppStorage(HabitThemeDefaults.key, store: HabitThemeDefaults.sharedDefaults)
     private var theme: HabitTheme = HabitThemeDefaults.defaultValue
@@ -81,7 +81,7 @@ private struct HabitThemePicker: View {
         } footer: {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Recolours every habit, here and in widgets. Each habit keeps its colour; the theme decides how it looks.")
-                if !isSupporter {
+                if HabitTheme.allCases.contains(where: { $0.isLocked(isSupporter: isSupporter) }) {
                     Text("Themes with a lock come with the Supporter pack.")
                 }
             }

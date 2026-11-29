@@ -6,10 +6,10 @@ import Foundation
 ///
 /// Raw values are stored in `UserDefaults` (``AppIconDefaults``), so
 /// they stay stable strings. What is stored is the user's *pick*; what
-/// the Home Screen should show is `AppIcon.effective(preferred:isSupporter:)`,
-/// since every icon but the default needs the Supporter pack.
+/// the Home Screen should show is `AppIcon.effective(preferred:isSupporter:)`.
+/// This sideload fork leaves every icon unlocked.
 nonisolated public enum AppIcon: String, CaseIterable, Codable, Sendable, Hashable {
-    /// Sage on paper. The default, and the only free one.
+    /// Sage on paper. The default.
     case kado
     /// The default's colours swapped: paper on sage.
     case ura
@@ -66,11 +66,11 @@ nonisolated public enum AppIcon: String, CaseIterable, Codable, Sendable, Hashab
 
 // MARK: - Supporter pack
 
-/// Kadō's own icon is free; every alternate needs the Supporter pack.
-/// Without it a paid pick shows the default — the stored choice is
-/// kept, so it comes back the moment the pack does.
+/// Every icon is free in this sideload fork. The ``SupporterGated``
+/// conformance stays so the picker and Home Screen keep the same
+/// `effective(preferred:)` path; nothing is locked.
 extension AppIcon: SupporterGated {
-    public var requiresSupporterPack: Bool { self != .kado }
+    public var requiresSupporterPack: Bool { false }
 
     public static let freeFallback = AppIcon.kado
 }

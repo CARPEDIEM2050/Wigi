@@ -53,19 +53,15 @@ struct HabitColorTests {
         #expect(HabitTheme.monochromeSage.rawValue == "monochromeSage")
     }
 
-    /// Kadō and Classic are the free themes; everything else is the
-    /// Supporter pack's, and falls back to Kadō without it.
-    @Test("Only Kadō and Classic are free, and a locked theme renders as Kadō")
+    /// This sideload fork leaves every theme unlocked, so the pick is
+    /// what renders whether or not a pack is owned.
+    @Test("Every theme is free, and the pick always renders")
     func themeGating() {
-        let free: Set<HabitTheme> = [.kado, .classic]
         #expect(HabitTheme.freeFallback == .kado)
         for theme in HabitTheme.allCases {
-            #expect(theme.requiresSupporterPack == !free.contains(theme), "\(theme)")
+            #expect(!theme.requiresSupporterPack, "\(theme)")
             #expect(HabitTheme.effective(preferred: theme, isSupporter: true) == theme)
-            #expect(
-                HabitTheme.effective(preferred: theme, isSupporter: false) == (free.contains(theme) ? theme : .kado),
-                "\(theme)"
-            )
+            #expect(HabitTheme.effective(preferred: theme, isSupporter: false) == theme)
         }
     }
 

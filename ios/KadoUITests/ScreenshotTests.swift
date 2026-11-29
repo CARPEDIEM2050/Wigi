@@ -40,10 +40,10 @@ final class ScreenshotTests: KadoUITestCase {
         // instead — partial days and a score short of 100%, which is
         // what the headline over this shot is about. On a phone the
         // first row stays, so that set doesn't move.
-        let splitLayout = app.buttons[AccessibilityID.HabitDetail.scoreCard].exists
+        let splitLayout = habitDetailMarker(in: app).exists
         (splitLayout ? todayRows(in: app).element(boundBy: 2) : todayRows(in: app).firstMatch).tap()
         assertReached(
-            app.buttons[AccessibilityID.HabitDetail.scoreCard],
+            habitDetailMarker(in: app),
             "Tapping a Today row should push the habit's detail screen."
         )
         // Back one month, so the calendar in the picture is a whole one.
@@ -88,13 +88,10 @@ final class ScreenshotTests: KadoUITestCase {
         )
         photograph(app, "06-settings")
 
-        // 8 — what the Supporter pack adds: Settings › Appearance, with
-        // the pack owned so no row wears a lock, scrolled to where the
-        // last paid palette sits above the alternate icons. Not the pack
-        // screen itself: a run launched outside Xcode has no
-        // `Tips.storekit`, so its buy button would read "isn't available
-        // right now" instead of a price. A relaunch, because ownership is
-        // a launch argument.
+        // 8 — Settings › Appearance: every palette and icon is free in
+        // this sideload fork. Scrolled to where the last palette sits
+        // above the alternate icons. A relaunch with `supporter` still
+        // works; ownership no longer gates the picker.
         app.terminate()
         let supporter = launchApp(
             seedProduction: true,

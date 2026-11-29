@@ -15,23 +15,22 @@ import Foundation
 ///
 /// Raw values are stored in `UserDefaults` (`HabitThemeDefaults`), so
 /// they stay stable strings. What is stored is the user's *pick*;
-/// what renders is `HabitTheme.effective(preferred:isSupporter:)`,
-/// since every theme after Classic needs the Supporter pack.
+/// what renders is `HabitTheme.effective(preferred:isSupporter:)`.
+/// This sideload fork leaves every theme unlocked.
 nonisolated public enum HabitTheme: String, CaseIterable, Codable, Sendable, Hashable {
     /// The OKLCH palette at matched lightness and chroma (#89). The
     /// default.
     case kado
     /// Apple's system hues, as habits wore them before #89.
     case classic
-    /// Kadō's lightness at half its chroma: ink wash. Supporter pack.
+    /// Kadō's lightness at half its chroma: ink wash.
     case muted
-    /// As much chroma as sRGB shows at each hue. Supporter pack.
+    /// As much chroma as sRGB shows at each hue.
     case vivid
     /// Four oranges and four greens, told apart by lightness and
-    /// chroma. Supporter pack.
+    /// chroma.
     case autumn
     /// One hue, the brand sage, told apart by lightness alone.
-    /// Supporter pack.
     case monochromeSage
 
     /// The slot's light-mode base.
@@ -261,16 +260,11 @@ nonisolated public enum HabitTheme: String, CaseIterable, Codable, Sendable, Has
 
 // MARK: - Supporter pack
 
-/// Kadō and Classic are free; every other theme needs the Supporter
-/// pack. Without it a paid pick renders as Kadō — the stored choice is
-/// kept, so it comes back the moment the pack does.
+/// Every theme is free in this sideload fork. The ``SupporterGated``
+/// conformance stays so the picker and widgets keep the same
+/// `effective(preferred:)` path; nothing is locked.
 extension HabitTheme: SupporterGated {
-    public var requiresSupporterPack: Bool {
-        switch self {
-        case .kado, .classic: false
-        case .muted, .vivid, .autumn, .monochromeSage: true
-        }
-    }
+    public var requiresSupporterPack: Bool { false }
 
     public static let freeFallback = HabitTheme.kado
 }

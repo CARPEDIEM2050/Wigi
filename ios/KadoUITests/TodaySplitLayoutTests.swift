@@ -16,7 +16,7 @@ final class TodaySplitLayoutTests: KadoUITestCase {
     func testPickingARowShowsItsDetailBesideTheList() throws {
         let app = launchApp(seedProduction: true, seedForScreenshots: true)
         waitForTodayRows(in: app)
-        let scoreCard = app.buttons[AccessibilityID.HabitDetail.scoreCard]
+        let scoreCard = habitDetailMarker(in: app)
         try XCTSkipUnless(
             scoreCard.waitForExistence(timeout: 5),
             "Today is compact here, so its detail is pushed rather than shown beside the list."

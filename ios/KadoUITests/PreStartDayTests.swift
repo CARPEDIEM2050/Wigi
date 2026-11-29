@@ -51,7 +51,7 @@ final class PreStartDayTests: KadoUITestCase {
         waitForTodayRows(in: app)
         todayRows(in: app).firstMatch.tap()
         XCTAssertTrue(
-            app.buttons[AccessibilityID.HabitDetail.scoreCard].waitForExistence(timeout: 10),
+            habitDetailMarker(in: app).waitForExistence(timeout: 10),
             "Tapping the Today row should push its detail."
         )
 

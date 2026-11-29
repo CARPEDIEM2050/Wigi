@@ -12,7 +12,7 @@ nonisolated enum AppearanceAnnouncementDefaults {
 }
 
 /// Decides whether Today announces Settings › Appearance (habit colour
-/// themes, and the Supporter pack's icons).
+/// themes and alternate app icons).
 ///
 /// Unlike the tip nudge there is no waiting period: the card is for
 /// everyone who updates, so it is due from the first launch. It goes

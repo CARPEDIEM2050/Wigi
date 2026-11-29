@@ -88,17 +88,7 @@ struct NewHabitFormView: View {
 
     private var coinsSection: some View {
         Section {
-            Stepper(
-                String(localized: "\(model.coins) coins per check-in"),
-                value: $model.coins,
-                in: 1...999
-            )
-            TextField(
-                String(localized: "Custom amount"),
-                value: $model.coins,
-                format: .number
-            )
-            .keyboardType(.numberPad)
+            CoinAmountRow(value: $model.coins)
         } header: {
             Text("Coins")
                 .foregroundStyle(Color.kadoForegroundSecondary)
@@ -154,12 +144,18 @@ struct NewHabitFormView: View {
             case .binary, .negative:
                 EmptyView()
             case .counter:
-                Stepper(
-                    String(localized: "Target: \(Int(model.counterTarget))"),
-                    value: $model.counterTarget,
-                    in: 1...999,
-                    step: 1
+                Toggle(
+                    String(localized: "No limit"),
+                    isOn: $model.counterUnlimited
                 )
+                if !model.counterUnlimited {
+                    Stepper(
+                        String(localized: "Target: \(Int(model.counterTarget))"),
+                        value: $model.counterTarget,
+                        in: 1...999,
+                        step: 1
+                    )
+                }
             case .timer:
                 Stepper(
                     String(localized: "Target: \(model.timerTargetMinutes) min"),

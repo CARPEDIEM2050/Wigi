@@ -20,13 +20,15 @@ struct NewHabitFormModelTests {
         #expect(model.isValid)
     }
 
-    @Test("Coins must be in 1...999")
+    @Test("Coins must be in 1...50000")
     func coinsBounds() {
         let model = NewHabitFormModel()
         model.name = "Meditate"
         model.coins = 0
         #expect(!model.isValid)
         model.coins = 1000
+        #expect(model.isValid)
+        model.coins = 50_001
         #expect(!model.isValid)
         model.coins = 13
         #expect(model.isValid)
@@ -83,6 +85,21 @@ struct NewHabitFormModelTests {
         #expect(!model.isValid)
         model.counterTarget = 8
         #expect(model.isValid)
+    }
+
+    @Test("Unlimited counter is valid and encodes target 0")
+    func unlimitedCounterValid() {
+        let model = NewHabitFormModel()
+        model.name = "Push-ups"
+        model.typeKind = .counter
+        model.counterUnlimited = true
+        model.counterTarget = 0
+        #expect(model.isValid)
+        guard case .counter(let target) = model.type else {
+            Issue.record("expected an unlimited counter")
+            return
+        }
+        #expect(target == 0)
     }
 
     @Test(".timer requires target minutes > 0")

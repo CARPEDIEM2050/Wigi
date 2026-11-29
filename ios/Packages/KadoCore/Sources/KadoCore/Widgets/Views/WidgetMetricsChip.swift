@@ -40,11 +40,15 @@ public struct WidgetMetricsChip: View {
                     Text("\(streak)")
                 }
                 .foregroundStyle(palette.streakAccent)
-                Text(verbatim: "·")
+            }
+            if WigiFeatures.showsScore {
+                if streak > 0 {
+                    Text(verbatim: "·")
+                        .foregroundStyle(palette.foregroundSecondary)
+                }
+                Text("\(scorePercent)%")
                     .foregroundStyle(palette.foregroundSecondary)
             }
-            Text("\(scorePercent)%")
-                .foregroundStyle(palette.foregroundSecondary)
         }
         // `.caption2` rather than the app chip's fixed 11pt: one step
         // below the `.caption` habit name beside it, and it still
@@ -65,16 +69,20 @@ public struct WidgetMetricsChip: View {
     }
 
     private var accessibilityLabel: String {
-        guard streak > 0 else {
+        if WigiFeatures.showsScore {
+            guard streak > 0 else {
+                return String(
+                    localized: "Score \(scorePercent) percent",
+                    comment: "VoiceOver label for a large-widget habit row with no active streak. Arg: EMA score percent (0-100)."
+                )
+            }
             return String(
-                localized: "Score \(scorePercent) percent",
-                comment: "VoiceOver label for a large-widget habit row with no active streak. Arg: EMA score percent (0-100)."
+                localized: "Streak \(streak), score \(scorePercent) percent",
+                comment: "VoiceOver label for a large-widget habit row. First arg: streak length in days. Second arg: EMA score percent (0-100)."
             )
         }
-        return String(
-            localized: "Streak \(streak), score \(scorePercent) percent",
-            comment: "VoiceOver label for a large-widget habit row. First arg: streak length in days. Second arg: EMA score percent (0-100)."
-        )
+        guard streak > 0 else { return "" }
+        return String(localized: "Streak \(streak)")
     }
 }
 

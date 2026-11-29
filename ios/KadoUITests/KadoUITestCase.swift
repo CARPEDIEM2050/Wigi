@@ -333,6 +333,13 @@ class KadoUITestCase: XCTestCase {
     /// id is what lets a later screen address the same habit — the
     /// Overview matrix keys its cells by it, and its row order is not
     /// something a test can rely on.
+    /// The detail screen's "I'm here" marker. Score is currently
+    /// hidden, so this is the streak card; it stays the score button
+    /// when that flag is turned back on.
+    func habitDetailMarker(in app: XCUIApplication) -> XCUIElement {
+        app.descendants(matching: .any)[AccessibilityID.HabitDetail.scoreCard]
+    }
+
     @MainActor
     @discardableResult
     func openHabitDetail(
@@ -342,7 +349,7 @@ class KadoUITestCase: XCTestCase {
         line: UInt = #line
     ) -> UUID? {
         let rows = todayRows(in: app)
-        let scoreCard = app.buttons[AccessibilityID.HabitDetail.scoreCard]
+        let scoreCard = habitDetailMarker(in: app)
         let markerButton = app.buttons[marker]
         for index in 0..<rows.count {
             let row = rows.element(boundBy: index)
@@ -377,7 +384,7 @@ class KadoUITestCase: XCTestCase {
         if todayRows(in: app).firstMatch.isHittable { return }
         goBack(in: app)
         XCTAssertTrue(
-            app.buttons[AccessibilityID.HabitDetail.scoreCard].waitForNonExistence(timeout: 10),
+            habitDetailMarker(in: app).waitForNonExistence(timeout: 10),
             "Popping the detail should return to Today.",
             file: file, line: line
         )

@@ -158,7 +158,7 @@ struct TodayView: View {
             // either width. The iPad takes the large title; the Duo's
             // inner display (iOS 27.1) keeps the inline one regardless.
             todayColumn
-                .navigationBarTitleDisplayMode(.large)
+                .navigationBarTitleDisplayMode(.inline)
                 .toolbar(removing: .sidebarToggle)
                 // No narrower than a phone: a row is laid out for one,
                 // and below that the trailing control squeezes the
@@ -184,6 +184,7 @@ struct TodayView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color.kadoBackground.ignoresSafeArea())
             .navigationTitle(Text("Today"))
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     Button {

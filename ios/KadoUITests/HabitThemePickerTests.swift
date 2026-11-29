@@ -55,26 +55,21 @@ final class HabitThemePickerTests: KadoUITestCase {
         capture(app, "habit-theme-today-classic")
     }
 
-    /// A paid theme without the pack (#113) opens the pack instead of
-    /// being picked. The routing is the half a unit test can't see:
-    /// the destination sits on `AppearanceView`'s `Form`, and a
-    /// `navigationDestination` in the wrong place is silently ignored.
+    /// Every theme is free in this sideload fork, so a tap on Vivid
+    /// picks it rather than opening a paywall.
     @MainActor
-    func testTappingALockedThemeOpensTheSupporterPack() {
+    func testTappingVividSelectsIt() {
         let app = launchApp()
         openAppearance(in: app)
         let vivid = themeRow("vivid", in: app)
         scrollTo(vivid, in: app)
         scrollClearOfTabBar(vivid, in: app)
-        capture(app, "habit-theme-picker-locked")
+        capture(app, "habit-theme-picker-vivid")
 
         vivid.tap()
-        let restore = app.buttons[AccessibilityID.SupporterPack.restoreButton]
-        XCTAssertTrue(
-            restore.waitForExistence(timeout: 10),
-            "A locked theme should open the Supporter pack."
-        )
-        capture(app, "habit-theme-locked-opens-pack")
+        let vividSelected = expectation(for: NSPredicate(format: "isSelected == true"), evaluatedWith: vivid)
+        wait(for: [vividSelected], timeout: 5)
+        capture(app, "habit-theme-picker-vivid-selected")
     }
 }
 

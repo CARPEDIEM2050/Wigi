@@ -28,13 +28,16 @@ struct CompletionLogger {
         by delta: Double = 1,
         in context: ModelContext
     ) {
+        let newValue: Double
         if let existing = todayCompletion(for: habit, on: date) {
             existing.value += delta
+            newValue = existing.value
         } else {
             let completion = CompletionRecord(date: date, value: delta, habit: habit)
             context.insert(completion)
+            newValue = delta
         }
-        syncCoins(for: habit, on: date, in: context)
+        syncCoins(for: habit, on: date, in: context, recordedValue: newValue)
     }
 
     /// Subtracts 1 from today's completion value. When the value
@@ -46,16 +49,20 @@ struct CompletionLogger {
         in context: ModelContext
     ) {
         guard let existing = todayCompletion(for: habit, on: date) else { return }
+        let newValue: Double
         if existing.value <= 1 {
             if existing.note != nil {
                 existing.value = 0
+                newValue = 0
             } else {
                 context.delete(existing)
+                newValue = 0
             }
         } else {
             existing.value -= 1
+            newValue = existing.value
         }
-        syncCoins(for: habit, on: date, in: context)
+        syncCoins(for: habit, on: date, in: context, recordedValue: newValue)
     }
 
     /// Replaces today's completion with the exact value. Used by the
@@ -80,7 +87,7 @@ struct CompletionLogger {
             let completion = CompletionRecord(date: date, value: value, habit: habit)
             context.insert(completion)
         }
-        syncCoins(for: habit, on: date, in: context)
+        syncCoins(for: habit, on: date, in: context, recordedValue: value)
     }
 
     /// Empties the day: deletes its record, or zeroes the value when
@@ -99,7 +106,7 @@ struct CompletionLogger {
         } else {
             context.delete(existing)
         }
-        syncCoins(for: habit, on: date, in: context)
+        syncCoins(for: habit, on: date, in: context, recordedValue: 0)
     }
 
     /// Replaces today's completion with one recording the given
@@ -117,7 +124,7 @@ struct CompletionLogger {
             let completion = CompletionRecord(date: date, value: seconds, habit: habit)
             context.insert(completion)
         }
-        syncCoins(for: habit, on: date, in: context)
+        syncCoins(for: habit, on: date, in: context, recordedValue: seconds)
     }
 
     /// Sets or clears the note on the day's completion. When no record
@@ -134,14 +141,18 @@ struct CompletionLogger {
         if let existing = todayCompletion(for: habit, on: date) {
             if normalized == nil && existing.value == 0 {
                 context.delete(existing)
+                syncCoins(for: habit, on: date, in: context, recordedValue: 0)
+                return
             } else {
                 existing.note = normalized
+                syncCoins(for: habit, on: date, in: context, recordedValue: existing.value)
+                return
             }
         } else if let normalized {
             let completion = CompletionRecord(date: date, value: 0, note: normalized, habit: habit)
             context.insert(completion)
         }
-        syncCoins(for: habit, on: date, in: context)
+        syncCoins(for: habit, on: date, in: context, recordedValue: 0)
     }
 
     /// Removes a specific completion: the History list's Delete, which
@@ -151,7 +162,7 @@ struct CompletionLogger {
         let date = completion.date
         context.delete(completion)
         if let habit {
-            syncCoins(for: habit, on: date, in: context)
+            syncCoins(for: habit, on: date, in: context, recordedValue: 0)
         }
     }
 
@@ -161,7 +172,14 @@ struct CompletionLogger {
         }
     }
 
-    private func syncCoins(for habit: HabitRecord, on date: Date, in context: ModelContext) {
-        CoinBookkeeper(calendar: calendar).sync(habit: habit, on: date, in: context)
+    private func syncCoins(
+        for habit: HabitRecord,
+        on date: Date,
+        in context: ModelContext,
+        recordedValue: Double
+    ) {
+        CoinBookkeeper(calendar: calendar).sync(
+            habit: habit, on: date, in: context, recordedValue: recordedValue
+        )
     }
 }

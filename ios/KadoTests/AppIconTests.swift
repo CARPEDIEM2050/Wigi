@@ -4,28 +4,29 @@ import UIKit
 import KadoCore
 @testable import Kado
 
-/// The alternate app icons (#114): which ones the Supporter pack gates,
-/// the names the system is handed, and the artwork the build has to
-/// carry for each. The system switch itself is exercised by hand and in
-/// `AppIconPickerTests`; here it is a `MockAppIconSwitcher`.
+/// The alternate app icons (#114): the names the system is handed,
+/// and the artwork the build has to carry for each. This sideload
+/// fork leaves every icon unlocked. The system switch itself is
+/// exercised by hand and in `AppIconPickerTests`; here it is a
+/// `MockAppIconSwitcher`.
 @Suite("App icon")
 @MainActor
 struct AppIconTests {
-    // MARK: - Supporter pack
+    // MARK: - Unlock
 
-    @Test("Kadō's own icon is free; every alternate needs the pack")
-    func onlyTheDefaultIsFree() {
+    @Test("Every icon is free in this sideload fork")
+    func everyIconIsFree() {
         for icon in AppIcon.allCases {
-            #expect(icon.requiresSupporterPack == (icon != .kado), "\(icon)")
+            #expect(!icon.requiresSupporterPack, "\(icon)")
         }
         #expect(!AppIcon.freeFallback.requiresSupporterPack)
     }
 
-    @Test("A paid pick shows the default without the pack, and itself with it")
-    func effectiveIsGated() {
+    @Test("The pick always reaches the Home Screen, pack or not")
+    func effectiveIsUngated() {
         for icon in AppIcon.allCases {
             #expect(AppIcon.effective(preferred: icon, isSupporter: true) == icon)
-            #expect(AppIcon.effective(preferred: icon, isSupporter: false) == .kado)
+            #expect(AppIcon.effective(preferred: icon, isSupporter: false) == icon)
         }
     }
 
@@ -131,25 +132,13 @@ struct AppIconTests {
         #expect(onDefault.requests.isEmpty)
     }
 
-    @Test("A refund puts the default icon back")
-    func revokeResetsToDefault() async throws {
-        let switcher = MockAppIconSwitcher(alternateIconName: "AppIconFuji")
-        try await AppIconApplier(switcher: switcher).apply(preferred: .fuji, isSupporter: false)
-        #expect(switcher.requests == [nil])
-        #expect(switcher.alternateIconName == nil)
-    }
-
-    /// The pick outlives the refund, so a restore needs nothing but
-    /// another reconcile.
-    @Test("A restore brings the pick back")
-    func restoreBringsPickBack() async throws {
+    @Test("A pick reaches the Home Screen without the pack")
+    func pickAppliesWithoutThePack() async throws {
         let switcher = MockAppIconSwitcher()
-        let applier = AppIconApplier(switcher: switcher)
-        try await applier.apply(preferred: .sakura, isSupporter: false)
-        #expect(switcher.requests.isEmpty)
-
-        try await applier.apply(preferred: .sakura, isSupporter: true)
-        #expect(switcher.requests == ["AppIconSakura"])
+        let changed = try await AppIconApplier(switcher: switcher).apply(preferred: .fuji, isSupporter: false)
+        #expect(changed)
+        #expect(switcher.requests == ["AppIconFuji"])
+        #expect(switcher.alternateIconName == "AppIconFuji")
     }
 
     /// A pick's alert makes the scene inactive; dismissing it makes it

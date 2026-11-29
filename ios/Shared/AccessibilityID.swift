@@ -131,6 +131,9 @@ enum AccessibilityID {
         /// rather than a navigation title, which this screen
         /// deliberately leaves empty.
         static let scoreCard = "habitDetail.scoreCard"
+        /// Streak metric on the detail screen. Also the "detail is
+        /// showing" marker while score is hidden (`WigiFeatures.showsScore`).
+        static let streakCard = "habitDetail.streakCard"
         /// The monthly calendar's ‹ arrow. Its label is localized, and
         /// the screenshot run steps back a month so the calendar it
         /// photographs is a whole one — a capture taken on the 5th

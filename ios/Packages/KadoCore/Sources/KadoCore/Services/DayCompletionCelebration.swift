@@ -24,6 +24,10 @@ public final class DayCompletionCelebration {
     /// succession restart the effect instead of being coalesced.
     public private(set) var celebrationCount = 0
 
+    /// Caption shown with the confetti. Day-complete and reward-claim
+    /// share the overlay so the motion stays the same.
+    public private(set) var caption: String = ""
+
     private var tracker = DayCompletionTracker()
 
     public init() {}
@@ -32,8 +36,14 @@ public final class DayCompletionCelebration {
     /// the logical day it was built for.
     public func observe(_ progress: DayProgress, on day: Date) {
         if tracker.record(progress, on: day) {
+            caption = String(localized: "All done for today")
             celebrationCount += 1
         }
+    }
+
+    public func celebrate(caption: String) {
+        self.caption = caption
+        celebrationCount += 1
     }
 
     /// Forgets the previous observation. Call before swapping the

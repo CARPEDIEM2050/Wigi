@@ -19,6 +19,7 @@ final class NewHabitFormModel {
 
     var typeKind: HabitTypeKind = .binary
     var counterTarget: Double = 1
+    var counterUnlimited: Bool = false
     var timerTargetMinutes: Int = 10
 
     var color: HabitColor = .blue
@@ -85,7 +86,8 @@ final class NewHabitFormModel {
             self.typeKind = .binary
         case .counter(let target):
             self.typeKind = .counter
-            self.counterTarget = target
+            self.counterUnlimited = target <= 0
+            self.counterTarget = target <= 0 ? 1 : target
         case .timer(let seconds):
             self.typeKind = .timer
             // Round so sub-minute targets surface at least 1 minute on edit
@@ -123,7 +125,7 @@ final class NewHabitFormModel {
     var type: HabitType {
         switch typeKind {
         case .binary: .binary
-        case .counter: .counter(target: counterTarget)
+        case .counter: .counter(target: counterUnlimited ? 0 : counterTarget)
         case .timer: .timer(targetSeconds: TimeInterval(timerTargetMinutes) * 60)
         case .negative: .negative
         }
@@ -139,7 +141,10 @@ final class NewHabitFormModel {
         }
         switch typeKind {
         case .binary, .negative: break
-        case .counter: guard counterTarget > 0 else { return false }
+        case .counter:
+            if !counterUnlimited {
+                guard counterTarget > 0 else { return false }
+            }
         case .timer: guard timerTargetMinutes > 0 else { return false }
         }
         // .negative + .daysPerWeek has ambiguous semantics (streak counts
@@ -148,7 +153,7 @@ final class NewHabitFormModel {
         if typeKind == .negative && frequencyKind == .daysPerWeek {
             return false
         }
-        guard (1...999).contains(coins) else { return false }
+        guard (CoinLimits.minAmount...CoinLimits.maxAmount).contains(coins) else { return false }
         return true
     }
 
@@ -169,7 +174,7 @@ final class NewHabitFormModel {
             remindersEnabled: remindersEnabled,
             reminderHour: components.hour ?? 9,
             reminderMinute: components.minute ?? 0,
-            coins: max(1, coins)
+            coins: min(CoinLimits.maxAmount, max(CoinLimits.minAmount, coins))
         )
     }
 
@@ -188,7 +193,7 @@ final class NewHabitFormModel {
             record.remindersEnabled = remindersEnabled
             record.reminderHour = components.hour ?? 9
             record.reminderMinute = components.minute ?? 0
-            record.coins = max(1, coins)
+            record.coins = min(CoinLimits.maxAmount, max(CoinLimits.minAmount, coins))
             try? context.save()
             return record
         } else {

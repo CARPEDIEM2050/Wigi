@@ -50,4 +50,11 @@ nonisolated public enum HabitType: Hashable, Codable, Sendable {
             self = .negative
         }
     }
+
+    /// Counter with target 0 means "no limit": one tap completes the
+    /// day, and every extra tap still awards coins.
+    public var isUnlimitedCounter: Bool {
+        if case .counter(let target) = self { return target <= 0 }
+        return false
+    }
 }

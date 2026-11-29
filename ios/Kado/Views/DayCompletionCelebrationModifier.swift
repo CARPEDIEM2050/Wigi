@@ -27,6 +27,7 @@ struct DayCompletionCelebrationModifier: ViewModifier {
     private struct Run: Equatable {
         let id: Int
         let startedAt: Date
+        let caption: String
     }
 
     func body(content: Content) -> some View {
@@ -40,6 +41,7 @@ struct DayCompletionCelebrationModifier: ViewModifier {
                     // else does. Each part brings its own, below.
                     CelebrationOverlay(
                         startedAt: run.startedAt,
+                        text: run.caption,
                         reduceMotion: reduceMotion
                     )
                     .id(run.id)
@@ -47,12 +49,13 @@ struct DayCompletionCelebrationModifier: ViewModifier {
             }
             .onChange(of: celebration.celebrationCount) { _, count in
                 guard count > 0 else { return }
+                let caption = celebration.caption.isEmpty
+                    ? String(localized: "All done for today")
+                    : celebration.caption
                 withAnimation(reduceMotion ? nil : KadoMotion.slow) {
-                    run = Run(id: count, startedAt: .now)
+                    run = Run(id: count, startedAt: .now, caption: caption)
                 }
-                AccessibilityNotification.Announcement(
-                    String(localized: "All done for today")
-                ).post()
+                AccessibilityNotification.Announcement(caption).post()
             }
             .task(id: run?.id) {
                 guard run != nil else { return }
@@ -70,6 +73,7 @@ struct DayCompletionCelebrationModifier: ViewModifier {
 /// the top safe area. Neither takes touches.
 private struct CelebrationOverlay: View {
     let startedAt: Date
+    let text: String
     let reduceMotion: Bool
 
     var body: some View {
@@ -95,7 +99,7 @@ private struct CelebrationOverlay: View {
     }
 
     private var caption: some View {
-        Label("All done for today", systemImage: "checkmark.seal.fill")
+        Label(text, systemImage: "checkmark.seal.fill")
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(Color.kadoForeground)
             .padding(.vertical, KadoSpace.s2)

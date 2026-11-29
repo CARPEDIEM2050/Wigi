@@ -314,7 +314,7 @@
 					};
 				};
 			};
-			buildConfigurationList = BE4188752F91B4F0006126D6 /* Build configuration list for PBXProject "Kado" */;
+			buildConfigurationList = BE4188752F91B4F0006126D6 /* Build configuration list for PBXProject "Wigi" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -544,13 +544,13 @@
 		BE41889C2F91B4F2006126D6 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIconUra AppIconSakura AppIconMomiji AppIconYuyake AppIconUmi AppIconHotaru AppIconFuji";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Kado/Kado.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 25;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = PG462T3274;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Kado/Info.plist;
@@ -581,13 +581,13 @@
 		BE41889D2F91B4F2006126D6 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIconUra AppIconSakura AppIconMomiji AppIconYuyake AppIconUmi AppIconHotaru AppIconFuji";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Kado/Kado.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 25;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = PG462T3274;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Kado/Info.plist;
@@ -667,7 +667,7 @@
 				CODE_SIGN_ENTITLEMENTS = KadoWidgetsExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 25;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = PG462T3274;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = KadoWidgets/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = WIGI;
@@ -699,7 +699,7 @@
 				CODE_SIGN_ENTITLEMENTS = KadoWidgetsExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 25;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = PG462T3274;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = KadoWidgets/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = WIGI;
@@ -768,7 +768,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		BE4188752F91B4F0006126D6 /* Build configuration list for PBXProject "Kado" */ = {
+		BE4188752F91B4F0006126D6 /* Build configuration list for PBXProject "Wigi" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				BE4188992F91B4F2006126D6 /* Debug */,

@@ -47,23 +47,22 @@ struct HabitThemeDefaultsTests {
         #expect(HabitThemeDefaults.theme(in: suite) == .kado)
     }
 
-    /// What the widgets paint in. A refund flips the App Group mirror,
-    /// and the next timeline must fall back to Kadō — while the stored
-    /// pick survives, so the pack coming back restores it.
-    @Test("The widgets' theme is the stored pick, gated on the pack mirror")
-    func renderedThemeIsGated() {
+    /// What the widgets paint in. This sideload fork leaves every
+    /// theme unlocked, so the stored pick is what renders.
+    @Test("The widgets' theme is the stored pick")
+    func renderedThemeIsThePick() {
         let (suite, name) = makeSuite()
         let (supporter, supporterName) = makeSuite()
         defer { tearDown(name); tearDown(supporterName) }
 
         HabitThemeDefaults.setTheme(.autumn, in: suite)
-        #expect(HabitThemeDefaults.renderedTheme(in: suite, supporterDefaults: supporter) == .kado)
+        #expect(HabitThemeDefaults.renderedTheme(in: suite, supporterDefaults: supporter) == .autumn)
 
         SupporterDefaults.setSupporter(true, in: supporter)
         #expect(HabitThemeDefaults.renderedTheme(in: suite, supporterDefaults: supporter) == .autumn)
 
         SupporterDefaults.setSupporter(false, in: supporter)
-        #expect(HabitThemeDefaults.renderedTheme(in: suite, supporterDefaults: supporter) == .kado)
+        #expect(HabitThemeDefaults.renderedTheme(in: suite, supporterDefaults: supporter) == .autumn)
         #expect(HabitThemeDefaults.theme(in: suite) == .autumn)
 
         HabitThemeDefaults.setTheme(.classic, in: suite)

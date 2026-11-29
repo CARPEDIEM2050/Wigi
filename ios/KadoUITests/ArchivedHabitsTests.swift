@@ -110,7 +110,7 @@ final class ArchivedHabitsTests: KadoUITestCase {
 
         let (row, habitID) = openArchivedList(in: app)
         row.tap()
-        let scoreCard = app.buttons[AccessibilityID.HabitDetail.scoreCard]
+        let scoreCard = habitDetailMarker(in: app)
         XCTAssertTrue(scoreCard.waitForExistence(timeout: 10), "Tapping an Archived row should push its detail.")
 
         let unarchive = app.buttons[AccessibilityID.HabitDetail.unarchiveButton].firstMatch

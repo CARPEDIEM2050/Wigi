@@ -3,10 +3,8 @@ import KadoCore
 
 /// Settings → Appearance control for the Home Screen icon (#114).
 ///
-/// Every option is the same mark in other colours. Kadō's own icon is
-/// free; the alternates come with the Supporter pack, and a tap on a
-/// locked one opens the pack instead of being stored — like the habit
-/// colour themes above it. Each row shows the icon in the current
+/// Every option is the same mark in other colours. Every icon is
+/// free in this sideload fork. Each row shows the icon in the current
 /// appearance, so the dark variant is what a dark-mode user compares.
 ///
 /// The system changes the icon and shows its own alert. If it refuses,
@@ -106,7 +104,7 @@ private struct AppIconPicker: View {
         } footer: {
             VStack(alignment: .leading, spacing: 4) {
                 Text("The icon on your Home Screen. Each one follows Light, Dark and Tinted.")
-                if !isSupporter {
+                if AppIcon.allCases.contains(where: { $0.isLocked(isSupporter: isSupporter) }) {
                     Text("Icons with a lock come with the Supporter pack.")
                 }
             }

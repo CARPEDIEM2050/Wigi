@@ -25,13 +25,17 @@ struct MetricsChip: View {
                 }
                 .font(.system(size: 11, weight: .semibold, design: .monospaced))
                 .foregroundStyle(HabitColor.orange.color(in: habitTheme))
-                Text("·")
-                    .font(.system(size: 11, design: .monospaced))
+            }
+            if WigiFeatures.showsScore {
+                if streak > 0 {
+                    Text("·")
+                        .font(.system(size: 11, design: .monospaced))
+                        .foregroundStyle(Color.kadoForegroundSecondary)
+                }
+                Text("\(scorePercent)%")
+                    .font(.system(size: 11, weight: .semibold, design: .monospaced))
                     .foregroundStyle(Color.kadoForegroundSecondary)
             }
-            Text("\(scorePercent)%")
-                .font(.system(size: 11, weight: .semibold, design: .monospaced))
-                .foregroundStyle(Color.kadoForegroundSecondary)
         }
     }
 }

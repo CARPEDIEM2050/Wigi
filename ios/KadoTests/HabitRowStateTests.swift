@@ -180,6 +180,27 @@ struct HabitRowStateTests {
         #expect(state.valueToday == 8.0)
     }
 
+    @Test("Unlimited counter is complete after one check-in")
+    func unlimitedCounterCompleteOnFirst() {
+        let h = habit(.counter(target: 0))
+        let none = HabitRowState.resolve(
+            habit: h,
+            completions: [],
+            calendar: TestCalendar.utc,
+            asOf: TestCalendar.day(0)
+        )
+        #expect(none.status == .none)
+        let one = HabitRowState.resolve(
+            habit: h,
+            completions: [completion(for: h, dayOffset: 0, value: 1)],
+            calendar: TestCalendar.utc,
+            asOf: TestCalendar.day(0)
+        )
+        #expect(one.status == .complete)
+        #expect(one.progress == 1.0)
+        #expect(one.isDone(for: h))
+    }
+
     @Test("Counter with value above target is .complete, progress clamped to 1, raw value preserved")
     func counterOvershoot() {
         let h = habit(.counter(target: 8))

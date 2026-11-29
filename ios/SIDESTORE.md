@@ -46,6 +46,7 @@ xcodebuild -scheme Wigi -configuration Release \
 ## WIGI 相对原版 Kadō 改了什么
 
 - 关掉了 iCloud / 推送 / App Group，方便免费账号签名。小组件可能没有数据，可忽略。
+- 设置 → Appearance 里的习惯配色主题和备用 App 图标全部开放，不再锁在 Supporter pack 后面。
 - 新建习惯可填写「完成一次多少币」，不限 1/4/8/16。
 - 多了 Rewards 页：兑换、奖池（Claimed）、账单。币不能买，也不能提现。
 - 连续 1 天火花为空心，超过 1 天为实心。

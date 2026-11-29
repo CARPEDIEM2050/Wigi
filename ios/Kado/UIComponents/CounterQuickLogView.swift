@@ -13,7 +13,8 @@ struct CounterQuickLogView: View {
     let onIncrement: () -> Void
     let onDecrement: () -> Void
 
-    private var targetReached: Bool { todayValue >= target }
+    private var unlimited: Bool { target <= 0 }
+    private var targetReached: Bool { unlimited ? todayValue >= 1 : todayValue >= target }
     private var canDecrement: Bool { todayValue > 0 }
 
     var body: some View {
@@ -37,9 +38,11 @@ struct CounterQuickLogView: View {
                     .monospacedDigit()
                     .foregroundStyle(targetReached ? Color.accentColor : Color.primary)
                     .accessibilityIdentifier(AccessibilityID.HabitDetail.quickLogValue)
-                Text(String(localized: "of \(Int(target))"))
-                    .font(.caption)
-                    .foregroundStyle(Color.kadoForegroundSecondary)
+                if !unlimited {
+                    Text(String(localized: "of \(Int(target))"))
+                        .font(.caption)
+                        .foregroundStyle(Color.kadoForegroundSecondary)
+                }
             }
             .frame(maxWidth: .infinity)
 

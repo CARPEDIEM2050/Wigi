@@ -424,11 +424,23 @@ struct HabitDetailView: View {
 
     private var metricsRow: some View {
         HStack(spacing: 12) {
-            scoreCard
+            if WigiFeatures.showsScore {
+                scoreCard
+            }
+            metricCard(
+                title: String(localized: "Total"),
+                value: totalCompletionsValue,
+                systemImage: totalCompletionsIcon
+            )
             metricCard(
                 title: String(localized: "Streak"),
                 value: String(localized: "\(currentStreak) / best \(bestStreak)"),
                 systemImage: currentStreak > 1 ? "flame.fill" : "flame"
+            )
+            .accessibilityIdentifier(
+                WigiFeatures.showsScore
+                    ? AccessibilityID.HabitDetail.streakCard
+                    : AccessibilityID.HabitDetail.scoreCard
             )
         }
     }
@@ -490,6 +502,7 @@ struct HabitDetailView: View {
             RoundedRectangle(cornerRadius: KadoRadius.card)
                 .fill(Color.kadoBackgroundSecondary)
         )
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: - Computed metrics
@@ -537,11 +550,71 @@ struct HabitDetailView: View {
 
     private var typeLabel: String {
         switch habit.type {
-        case .binary: String(localized: "Yes / no")
-        case .counter(let target): String(localized: "Counter · target \(Int(target))")
-        case .timer(let seconds): String(localized: "Timer · target \(Int(seconds / 60)) min")
-        case .negative: String(localized: "Avoid")
+        case .binary:
+            return String(localized: "Yes / no")
+        case .counter(let target):
+            if target <= 0 {
+                return String(localized: "Counter · no limit")
+            }
+            return String(localized: "Counter · target \(Int(target))")
+        case .timer(let seconds):
+            return String(localized: "Timer · target \(Int(seconds / 60)) min")
+        case .negative:
+            return String(localized: "Avoid")
         }
+    }
+
+    private var totalCompletionsIcon: String {
+        switch habit.type {
+        case .timer: "timer"
+        case .counter: "number"
+        case .binary, .negative: "checkmark.circle"
+        }
+    }
+
+    private var totalCompletionsValue: String {
+        switch habit.type {
+        case .binary:
+            let days = completions.filter { $0.value > 0 }.count
+            return String(localized: "\(days) days")
+        case .negative:
+            return String(localized: "\(heldDays) days")
+        case .counter:
+            let total = completions.reduce(0) { $0 + $1.value }
+            return "\(Int(total.rounded()))"
+        case .timer:
+            return formattedDuration(completions.reduce(0) { $0 + $1.value })
+        }
+    }
+
+    /// Days from the habit's start through today that were not a slip.
+    private var heldDays: Int {
+        let slips = Set(
+            completions
+                .filter { $0.value > 0 }
+                .map { calendar.startOfDay(for: $0.date) }
+        )
+        let start = calendar.startOfDay(for: habit.createdAt)
+        let todayStart = calendar.startOfDay(for: today)
+        guard start <= todayStart else { return 0 }
+        var held = 0
+        var day = start
+        while day <= todayStart {
+            if !slips.contains(day) { held += 1 }
+            guard let next = calendar.date(byAdding: .day, value: 1, to: day) else { break }
+            day = next
+        }
+        return held
+    }
+
+    private func formattedDuration(_ seconds: TimeInterval) -> String {
+        let total = max(0, Int(seconds.rounded()))
+        let hours = total / 3600
+        let minutes = (total % 3600) / 60
+        if hours > 0 {
+            return String(localized: "\(hours)h \(minutes)m")
+        }
+        return String(localized: "\(minutes) min")
     }
 
     private var typeIcon: String {

@@ -78,23 +78,15 @@ final class AppIconPickerTests: KadoUITestCase {
         pick("kado", in: app)
     }
 
-    /// A paid icon without the pack opens the pack instead of being
-    /// picked — through the destination `AppearanceView` already holds
-    /// for the habit colour themes.
+    /// Every icon is free in this sideload fork, so a tap on Fuji
+    /// picks it rather than opening a paywall.
     @MainActor
-    func testTappingALockedIconOpensTheSupporterPack() {
+    func testTappingFujiSelectsIt() {
         let app = launchApp()
         openAppearance(in: app)
-        let fuji = iconRow("fuji", in: app)
-        scrollTo(fuji, in: app)
-        scrollClearOfTabBar(fuji, in: app)
-        capture(app, "app-icon-picker-locked")
+        pick("fuji", in: app)
+        capture(app, "app-icon-picker-fuji")
 
-        fuji.tap()
-        let restore = app.buttons[AccessibilityID.SupporterPack.restoreButton]
-        XCTAssertTrue(
-            restore.waitForExistence(timeout: 10),
-            "A locked icon should open the Supporter pack."
-        )
+        pick("kado", in: app)
     }
 }

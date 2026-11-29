@@ -32,21 +32,29 @@ public struct CompletionToggler {
         }) {
             if existing.value == 0 {
                 existing.value = 1
-                CoinBookkeeper(calendar: calendar).sync(habit: habit, on: date, in: context)
+                CoinBookkeeper(calendar: calendar).sync(
+                    habit: habit, on: date, in: context, recordedValue: 1
+                )
                 return .completed
             } else if existing.note != nil {
                 existing.value = 0
-                CoinBookkeeper(calendar: calendar).sync(habit: habit, on: date, in: context)
+                CoinBookkeeper(calendar: calendar).sync(
+                    habit: habit, on: date, in: context, recordedValue: 0
+                )
                 return .uncompleted
             } else {
                 context.delete(existing)
-                CoinBookkeeper(calendar: calendar).sync(habit: habit, on: date, in: context)
+                CoinBookkeeper(calendar: calendar).sync(
+                    habit: habit, on: date, in: context, recordedValue: 0
+                )
                 return .uncompleted
             }
         } else {
             let completion = CompletionRecord(date: date, value: 1, habit: habit)
             context.insert(completion)
-            CoinBookkeeper(calendar: calendar).sync(habit: habit, on: date, in: context)
+            CoinBookkeeper(calendar: calendar).sync(
+                habit: habit, on: date, in: context, recordedValue: 1
+            )
             return .completed
         }
     }
@@ -84,6 +92,8 @@ public struct CompletionToggler {
             let completion = CompletionRecord(date: date, value: value, habit: habit)
             context.insert(completion)
         }
-        CoinBookkeeper(calendar: calendar).sync(habit: habit, on: date, in: context)
+        CoinBookkeeper(calendar: calendar).sync(
+            habit: habit, on: date, in: context, recordedValue: max(0, value)
+        )
     }
 }

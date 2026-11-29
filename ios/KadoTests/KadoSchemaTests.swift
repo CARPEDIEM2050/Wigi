@@ -32,15 +32,20 @@ struct KadoSchemaTests {
         #expect(KadoSchemaV5.versionIdentifier == Schema.Version(5, 0, 0))
     }
 
-    @Test("Migration plan declares V1→V2 through V4→V5 lightweight stages")
-    func migrationPlanShape() {
-        #expect(KadoMigrationPlan.schemas.count == 5)
-        #expect(KadoMigrationPlan.stages.count == 4)
+    @Test("V6 version identifier is 6.0.0")
+    func v6Version() {
+        #expect(KadoSchemaV6.versionIdentifier == Schema.Version(6, 0, 0))
     }
 
-    @Test("In-memory ModelContainer constructs from the current (V5) schema")
+    @Test("Migration plan declares V1→V2 through V5→V6 lightweight stages")
+    func migrationPlanShape() {
+        #expect(KadoMigrationPlan.schemas.count == 6)
+        #expect(KadoMigrationPlan.stages.count == 5)
+    }
+
+    @Test("In-memory ModelContainer constructs from the current (V6) schema")
     func containerBuildsFromPlan() throws {
-        let schema = Schema(versionedSchema: KadoSchemaV5.self)
+        let schema = Schema(versionedSchema: KadoSchemaV6.self)
         let container = try ModelContainer(
             for: schema,
             migrationPlan: KadoMigrationPlan.self,
@@ -147,8 +152,8 @@ struct KadoSchemaTests {
             try container.mainContext.save()
         }
 
-        // Step 2: reopen as V5; lightweight stages fill sortOrder and coins.
-        let schema = Schema(versionedSchema: KadoSchemaV5.self)
+        // Step 2: reopen as V6; lightweight stages fill sortOrder, coins, repeats.
+        let schema = Schema(versionedSchema: KadoSchemaV6.self)
         let config = ModelConfiguration(schema: schema, url: url)
         let container = try ModelContainer(
             for: schema,

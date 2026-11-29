@@ -10,6 +10,7 @@ struct HabitTypeCodingTests {
         let cases: [HabitType] = [
             .binary,
             .counter(target: 8),
+            .counter(target: 0),
             .timer(targetSeconds: 1800),
             .negative,
         ]
@@ -28,6 +29,7 @@ struct HabitTypeCodingTests {
         let cases: [(HabitType, String)] = [
             (.binary, #"{"kind":"binary"}"#),
             (.counter(target: 8), #"{"kind":"counter","target":8}"#),
+            (.counter(target: 0), #"{"kind":"counter","target":0}"#),
             (.timer(targetSeconds: 1800), #"{"kind":"timer","targetSeconds":1800}"#),
             (.negative, #"{"kind":"negative"}"#),
         ]
@@ -43,6 +45,7 @@ struct HabitTypeCodingTests {
         let cases: [(String, HabitType)] = [
             (#"{"kind":"binary"}"#, .binary),
             (#"{"kind":"counter","target":8}"#, .counter(target: 8)),
+            (#"{"kind":"counter","target":0}"#, .counter(target: 0)),
             (#"{"kind":"timer","targetSeconds":1800}"#, .timer(targetSeconds: 1800)),
             (#"{"kind":"negative"}"#, .negative),
         ]
