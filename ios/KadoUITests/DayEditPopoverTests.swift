@@ -47,29 +47,36 @@ final class DayEditPopoverTests: KadoUITestCase {
         )
     }
 
-    /// The same defect on the screen's own quick-log, which nobody had
-    /// reported: today starts empty in the seed too.
+    /// Stepping today from the calendar popover must update the Total
+    /// metric on the same screen, not only after popping back to Today.
     @MainActor
-    func testSteppingTodayFromTheQuickLogKeepsTheDisplayInStep() {
+    func testSteppingTodayUpdatesDetailMetrics() {
         let app = launchApp(devMode: true)
 
         tapTab(.today, in: app)
         waitForTodayRows(in: app)
         openCounterHabitDetail(in: app)
 
-        let value = app.staticTexts[AccessibilityID.HabitDetail.quickLogValue]
-        XCTAssertTrue(value.waitForExistence(timeout: 10))
-        XCTAssertEqual(number(in: value), "0", "Today should start empty in the seed.")
+        let total = app.descendants(matching: .any)[AccessibilityID.HabitDetail.totalCard]
+        XCTAssertTrue(total.waitForExistence(timeout: 10))
+        let before = total.value as? String ?? total.label
 
-        let plus = app.buttons[AccessibilityID.HabitDetail.quickLogIncrement].firstMatch
+        openDayEditPopover(daysAgo: 0, in: app)
+        let value = app.staticTexts[AccessibilityID.DayEdit.value]
+        XCTAssertTrue(value.waitForExistence(timeout: 10), "The day-edit popover never appeared.")
+
         for _ in 0..<3 {
-            plus.tap()
+            tapDayEditIncrement(in: app)
         }
-
-        capture(app, "quick-log-after-three-taps")
         XCTAssertTrue(
             waited(for: value, toRead: "3"),
-            "Three taps on the quick-log + should read 3; it shows \(value.label)."
+            "Three taps on + should read 3; the popover shows \(value.label)."
+        )
+
+        capture(app, "day-edit-today-metrics")
+        XCTAssertTrue(
+            waited(for: total, toChangeValueFrom: before),
+            "Total should move as soon as the day is stepped; it still reads \(total.value as? String ?? total.label)."
         )
     }
 
@@ -212,5 +219,15 @@ final class DayEditPopoverTests: KadoUITestCase {
         scrollTo(cell, in: app)
         cell.tap()
         return day
+    }
+
+    @MainActor
+    private func waited(for element: XCUIElement, toChangeValueFrom old: String?) -> Bool {
+        let deadline = Date().addingTimeInterval(10)
+        while Date() < deadline {
+            if (element.value as? String ?? element.label) != old { return true }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+        }
+        return false
     }
 }

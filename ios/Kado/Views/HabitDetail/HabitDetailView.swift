@@ -52,16 +52,14 @@ struct HabitDetailView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.habitTheme) private var habitTheme
 
     @State private var showingEdit = false
     @State private var showingArchiveConfirmation = false
     @State private var showingDeleteConfirmation = false
-    @State private var showingTimerSheet = false
     @State private var showingScoreInfo = false
     @State private var editingDay: Date? = nil
-    /// The latest quick-log or popover step, for the haptic — one seam
-    /// for both, so a popover step on today doesn't also tick through
-    /// the quick-log control that displays the same value.
+    /// The latest popover step, for the haptic.
     @State private var quickLog: QuickLogEvent?
     /// Seeded in `.onAppear` rather than defaulted to `.now`: `@State`
     /// is initialised before the environment is injected, so a wall-clock
@@ -79,12 +77,6 @@ struct HabitDetailView: View {
         resolveRecord()
     }
 
-    /// The live record behind one snapshotted completion, walked from
-    /// `record`'s relationship for the same reason.
-    private func completionRecord(for snapshot: Completion) -> CompletionRecord? {
-        record?.completions?.first { $0.id == snapshot.id }
-    }
-
     private var trackingSinceLabel: String? {
         let effective = habit.effectiveStart(completions: completions, calendar: calendar)
         let createdDay = calendar.startOfDay(for: habit.createdAt)
@@ -99,10 +91,10 @@ struct HabitDetailView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: 0) {
                 header
                 metricsRow
-                quickLogSection
+                    .padding(.top, 32)
                 MonthlyCalendarView(
                     habit: habit,
                     completions: completions,
@@ -130,13 +122,11 @@ struct HabitDetailView: View {
                         .presentationCompactAdaptation(.popover)
                     }
                 )
-                CompletionHistoryList(
-                    habitType: habit.type,
-                    completions: completions,
-                    onDelete: historyDelete
-                )
+                .padding(.top, 36)
             }
-            .padding()
+            .padding(.horizontal, 16)
+            .padding(.top, 12)
+            .padding(.bottom, 24)
         }
         .scrollContentBackground(.hidden)
         .background(Color.kadoBackground.ignoresSafeArea())
@@ -184,13 +174,6 @@ struct HabitDetailView: View {
         .sheet(isPresented: $showingEdit) {
             if let record {
                 NewHabitFormView(model: NewHabitFormModel(editing: record))
-            } else {
-                HabitUnavailableView()
-            }
-        }
-        .sheet(isPresented: $showingTimerSheet) {
-            if let record {
-                TimerLogSheet(habit: record)
             } else {
                 HabitUnavailableView()
             }
@@ -253,65 +236,6 @@ struct HabitDetailView: View {
         dismiss()
     }
 
-    // MARK: - Quick-log
-
-    @ViewBuilder
-    private var quickLogSection: some View {
-        switch habit.type {
-        case .counter(let target):
-            CounterQuickLogView(
-                target: target,
-                todayValue: todayCounterValue,
-                onIncrement: incrementCounter,
-                onDecrement: decrementCounter
-            )
-            .disabled(isArchived)
-        case .timer:
-            Button {
-                showingTimerSheet = true
-            } label: {
-                Label("Log a session", systemImage: "timer")
-                    .font(.body.weight(.semibold))
-                    .frame(maxWidth: .infinity)
-                    .padding()
-                    .background(
-                        RoundedRectangle(cornerRadius: 12)
-                            .fill(Color.accentColor.opacity(0.15))
-                    )
-                    .foregroundStyle(Color.accentColor)
-            }
-            .buttonStyle(.plain)
-            .disabled(isArchived)
-            .accessibilityIdentifier(AccessibilityID.HabitDetail.logSessionButton)
-        case .binary, .negative:
-            EmptyView()
-        }
-    }
-
-    private var todayCounterValue: Double {
-        completion(on: today)?.value ?? 0
-    }
-
-    private func incrementCounter() {
-        guard let record else { return }
-        let logger = CompletionLogger(calendar: calendar)
-        let before = logger.value(for: record, on: loggingInstant)
-        logger.incrementCounter(for: record, on: loggingInstant, in: modelContext)
-        recordQuickLog(from: before, to: before + 1)
-        try? modelContext.save()
-        WidgetReloader.reloadAll(using: modelContext)
-    }
-
-    private func decrementCounter() {
-        guard let record else { return }
-        let logger = CompletionLogger(calendar: calendar)
-        let before = logger.value(for: record, on: loggingInstant)
-        logger.decrementCounter(for: record, on: loggingInstant, in: modelContext)
-        recordQuickLog(from: before, to: max(0, before - 1))
-        try? modelContext.save()
-        WidgetReloader.reloadAll(using: modelContext)
-    }
-
     /// Derived from the mutation, not read back: the store may still
     /// hold a just-deleted record until the save lands.
     private func recordQuickLog(from old: Double, to new: Double) {
@@ -370,33 +294,14 @@ struct HabitDetailView: View {
         recordQuickLog(from: change.before, to: change.after)
     }
 
-    /// What the History list gets to delete with: nothing once the
-    /// habit is archived, like every other mutation on this screen.
-    /// A `guard` rather than `isArchived ? nil : deleteCompletion` —
-    /// the ternary over a `@MainActor` method reference is one the
-    /// compiler can't type ("failed to produce diagnostic"), and
-    /// inline in the body it surfaces as "ambiguous use of 'init'" on
-    /// the enclosing `ScrollView`.
-    private var historyDelete: ((Completion) -> Void)? {
-        guard !isArchived else { return nil }
-        return { deleteCompletion($0) }
-    }
-
-    /// Delete from a History row's long-press menu.
-    private func deleteCompletion(_ snapshot: Completion) {
-        guard let existing = completionRecord(for: snapshot) else { return }
-        CompletionLogger(calendar: calendar).delete(existing, in: modelContext)
-        try? modelContext.save()
-        WidgetReloader.reloadAll(using: modelContext)
-    }
-
     private var header: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 4) {
             Text(habit.name)
                 .kadoDisplay(size: 34)
             HStack(spacing: 12) {
                 Label(frequencyLabel, systemImage: frequencyIcon)
                 Label(typeLabel, systemImage: typeIcon)
+                    .accessibilityIdentifier(typeAccessibilityID)
             }
             .font(.subheadline)
             .foregroundStyle(Color.kadoForegroundSecondary)
@@ -423,19 +328,30 @@ struct HabitDetailView: View {
     }
 
     private var metricsRow: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 8) {
             if WigiFeatures.showsScore {
                 scoreCard
             }
             metricCard(
                 title: String(localized: "Total"),
                 value: totalCompletionsValue,
-                systemImage: totalCompletionsIcon
+                systemImage: totalCompletionsIcon,
+                iconColor: habit.color.color(in: habitTheme)
             )
+            .accessibilityIdentifier(AccessibilityID.HabitDetail.totalCard)
+            if showsExecutedDays {
+                metricCard(
+                    title: String(localized: "Days"),
+                    value: String(localized: "\(executedDays) days"),
+                    systemImage: "calendar",
+                    iconColor: habit.color.color(in: habitTheme)
+                )
+            }
             metricCard(
                 title: String(localized: "Streak"),
                 value: String(localized: "\(currentStreak) / best \(bestStreak)"),
-                systemImage: currentStreak > 1 ? "flame.fill" : "flame"
+                systemImage: currentStreak > 1 ? "flame.fill" : "flame",
+                iconColor: HabitColor.orange.color(in: habitTheme)
             )
             .accessibilityIdentifier(
                 WigiFeatures.showsScore
@@ -480,11 +396,20 @@ struct HabitDetailView: View {
         }
     }
 
-    private func metricCard(title: String, value: String, systemImage: String) -> some View {
+    private func metricCard(
+        title: String,
+        value: String,
+        systemImage: String,
+        iconColor: Color
+    ) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Label(title, systemImage: systemImage)
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(Color.kadoForegroundSecondary)
+            HStack(spacing: 4) {
+                Image(systemName: systemImage)
+                    .foregroundStyle(iconColor)
+                Text(title)
+                    .foregroundStyle(Color.kadoForegroundSecondary)
+            }
+            .font(.caption.weight(.semibold))
             Text(value)
                 .font(.title2.weight(.bold))
                 .foregroundStyle(.primary)
@@ -503,6 +428,8 @@ struct HabitDetailView: View {
                 .fill(Color.kadoBackgroundSecondary)
         )
         .accessibilityElement(children: .combine)
+        .accessibilityLabel(title)
+        .accessibilityValue(value)
     }
 
     // MARK: - Computed metrics
@@ -548,6 +475,14 @@ struct HabitDetailView: View {
         }
     }
 
+    private var typeAccessibilityID: String {
+        switch habit.type {
+        case .binary, .negative: ""
+        case .counter: AccessibilityID.HabitDetail.typeCounter
+        case .timer: AccessibilityID.HabitDetail.typeTimer
+        }
+    }
+
     private var typeLabel: String {
         switch habit.type {
         case .binary:
@@ -562,6 +497,21 @@ struct HabitDetailView: View {
         case .negative:
             return String(localized: "Avoid")
         }
+    }
+
+    private var showsExecutedDays: Bool {
+        switch habit.type {
+        case .counter, .timer: true
+        case .binary, .negative: false
+        }
+    }
+
+    private var executedDays: Int {
+        Set(
+            completions
+                .filter { $0.value > 0 }
+                .map { calendar.startOfDay(for: $0.date) }
+        ).count
     }
 
     private var totalCompletionsIcon: String {

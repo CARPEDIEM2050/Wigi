@@ -2,9 +2,8 @@ import SwiftUI
 import KadoCore
 
 /// Column header for one day in the Overview matrix: weekday letter
-/// above the day-of-month number. The weekday label uses Apple's
-/// localized single-letter symbols, already covered by
-/// `Weekday.localizedShort`.
+/// above the day-of-month number. Today gets a filled sage disc so
+/// the current column is obvious at a glance.
 struct DayColumnHeader: View {
     let date: Date
     var width: CGFloat = 32
@@ -15,14 +14,23 @@ struct DayColumnHeader: View {
         VStack(spacing: 2) {
             Text(weekdayLetter)
                 .font(.caption2.weight(.semibold))
-                .foregroundStyle(Color.kadoForegroundTertiary)
-            Text("\(calendar.component(.day, from: date))")
-                .font(.caption.weight(.semibold).monospacedDigit())
-                .foregroundStyle(isToday ? Color.accentColor : .primary)
+                .foregroundStyle(isToday ? Color.kadoSage : Color.kadoForegroundTertiary)
+            ZStack {
+                if isToday {
+                    Circle()
+                        .fill(Color.kadoSage)
+                        .frame(width: 22, height: 22)
+                }
+                Text("\(calendar.component(.day, from: date))")
+                    .font(.caption.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(isToday ? Color.kadoPaper50 : Color.primary)
+            }
+            .frame(height: 22)
         }
         .frame(width: width)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(accessibilityLabel)
+        .accessibilityAddTraits(isToday ? .isSelected : [])
     }
 
     private var weekdayLetter: String {

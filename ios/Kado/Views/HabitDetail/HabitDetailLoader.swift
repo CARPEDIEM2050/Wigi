@@ -23,6 +23,12 @@ struct HabitDetailLoader: View {
     /// costs nothing, and archived habits must stay reachable here —
     /// the detail screen renders them read-only.
     @Query(sort: \HabitRecord.sortOrder) private var allHabits: [HabitRecord]
+    /// Completions are a separate query so a value-only save — stepping
+    /// a counter in the day-edit popover — refreshes the metrics
+    /// behind the popover. `@Query` of `HabitRecord` does not always
+    /// fire when a related `CompletionRecord.value` changes, which is
+    /// why Total/Streak used to sit still until the screen was popped.
+    @Query(sort: \CompletionRecord.date) private var allCompletions: [CompletionRecord]
 
     var body: some View {
         if let record = allHabits.first(where: { $0.id == habitID }) {
@@ -35,7 +41,10 @@ struct HabitDetailLoader: View {
             // evaluating this body.
             HabitDetailView(
                 habit: record.snapshot,
-                completions: (record.completions ?? []).compactMap(\.snapshot),
+                completions: allCompletions.compactMap { completion in
+                    guard completion.habit?.id == habitID else { return nil }
+                    return completion.snapshot
+                },
                 resolveRecord: { allHabits.first { $0.id == habitID } }
             )
         } else {

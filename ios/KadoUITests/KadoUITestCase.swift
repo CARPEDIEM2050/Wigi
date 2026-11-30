@@ -304,7 +304,7 @@ class KadoUITestCase: XCTestCase {
         line: UInt = #line
     ) -> UUID? {
         openHabitDetail(
-            showing: AccessibilityID.HabitDetail.quickLogIncrement, in: app, file: file, line: line
+            showing: AccessibilityID.HabitDetail.typeCounter, in: app, file: file, line: line
         )
     }
 
@@ -317,7 +317,7 @@ class KadoUITestCase: XCTestCase {
         line: UInt = #line
     ) -> UUID? {
         openHabitDetail(
-            showing: AccessibilityID.HabitDetail.logSessionButton, in: app, file: file, line: line
+            showing: AccessibilityID.HabitDetail.typeTimer, in: app, file: file, line: line
         )
     }
 
@@ -350,7 +350,7 @@ class KadoUITestCase: XCTestCase {
     ) -> UUID? {
         let rows = todayRows(in: app)
         let scoreCard = habitDetailMarker(in: app)
-        let markerButton = app.buttons[marker]
+        let markerElement = app.descendants(matching: .any)[marker]
         for index in 0..<rows.count {
             let row = rows.element(boundBy: index)
             let habitID = UUID(uuidString: String(row.identifier.dropFirst("today.row.".count)))
@@ -360,7 +360,7 @@ class KadoUITestCase: XCTestCase {
                 "Tapping a Today row should push its detail.",
                 file: file, line: line
             )
-            if markerButton.waitForExistence(timeout: 2) {
+            if markerElement.waitForExistence(timeout: 2) {
                 return habitID
             }
             leaveHabitDetail(in: app, file: file, line: line)

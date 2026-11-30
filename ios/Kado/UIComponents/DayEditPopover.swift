@@ -53,6 +53,11 @@ struct DayEditPopover: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var noteText: String = ""
+    /// Optimistic copy of the day's value so `+` / `−` move the
+    /// number immediately. The parent snapshot can lag a popover
+    /// presented from a ScrollView; writing through still happens on
+    /// every tap (`onSetCounter` / `onToggle`).
+    @State private var displayedValue: Double?
     /// What the day's note was last known to hold — seeded from
     /// `currentNote`, moved on every write — so a commit that changes
     /// nothing skips the save and widget reload behind `onNoteChanged`.
@@ -75,7 +80,11 @@ struct DayEditPopover: View {
         }
         .padding()
         .frame(minWidth: 260, idealWidth: 300, maxWidth: 340)
+        .contentShape(Rectangle())
         .onAppear { seedLocalState() }
+        .onChange(of: currentValue) { _, newValue in
+            displayedValue = newValue
+        }
         .onDisappear { commitNote() }
     }
 
@@ -119,10 +128,13 @@ struct DayEditPopover: View {
         }
     }
 
-    private var isRecorded: Bool { currentValue > 0 }
+    private var value: Double { displayedValue ?? currentValue }
+
+    private var isRecorded: Bool { value > 0 }
 
     private var binaryToggle: some View {
         Button {
+            displayedValue = isRecorded ? 0 : 1
             onToggle()
             if !isNoteExpanded {
                 dismiss()
@@ -142,6 +154,7 @@ struct DayEditPopover: View {
 
     private var negativeToggle: some View {
         Button {
+            displayedValue = isRecorded ? 0 : 1
             onToggle()
             if !isNoteExpanded {
                 dismiss()
@@ -166,35 +179,39 @@ struct DayEditPopover: View {
             .padding(.vertical, 12)
             .background(
                 RoundedRectangle(cornerRadius: 12)
-                    .fill(active ? Color.accentColor : Color.kadoBackgroundSecondary)
+                    .fill(active ? habit.color.color(in: habitTheme) : Color.kadoBackgroundSecondary)
             )
-            .foregroundStyle(active ? Color.white : Color.primary)
+            .foregroundStyle(active ? habit.color.onFill(in: habitTheme) : Color.primary)
     }
 
     /// Same ceiling the `Stepper` used to enforce: well past any
     /// sensible target, but bounded.
     private func counterControl(target: Int) -> some View {
-        let value = Int(currentValue.rounded())
-        let maxValue = max(target * 3, 99)
+        let count = Int(value.rounded())
+        let unlimited = target <= 0
+        let maxValue = unlimited ? 99 : max(target * 3, 99)
+        let reached = unlimited ? count >= 1 : count >= target
         return VStack(alignment: .leading, spacing: 12) {
             stepRow(
-                label: Text("\(value) of \(target)"),
-                value: value,
-                reached: value >= target,
-                canDecrement: value > 0,
-                canIncrement: value < maxValue,
-                onDecrement: { onSetCounter(Double(value - 1)) },
-                onIncrement: { onSetCounter(Double(value + 1)) }
+                label: unlimited
+                    ? Text("\(count)")
+                    : Text("\(count) of \(target)"),
+                value: count,
+                reached: reached,
+                canDecrement: count > 0,
+                canIncrement: count < maxValue,
+                onDecrement: { stepCounter(to: count - 1) },
+                onIncrement: { stepCounter(to: count + 1) }
             )
-            clearButton(shown: value > 0)
+            clearButton(shown: count > 0)
         }
     }
 
     /// Minutes, rounded the way the old seeding did: anything logged
     /// reads as at least one minute, nothing logged reads as zero.
     private func timerControl(targetMinutes: Int) -> some View {
-        let minutes = currentValue > 0
-            ? max(1, Int((currentValue / 60).rounded()))
+        let minutes = value > 0
+            ? max(1, Int((value / 60).rounded()))
             : 0
         return VStack(alignment: .leading, spacing: 12) {
             stepRow(
@@ -205,8 +222,8 @@ struct DayEditPopover: View {
                 canIncrement: minutes < 480,
                 // The parent routes zero seconds through `clear`, so
                 // stepping down from one minute empties the day.
-                onDecrement: { onSetTimerSeconds(TimeInterval(minutes - 1) * 60) },
-                onIncrement: { onSetTimerSeconds(TimeInterval(minutes + 1) * 60) }
+                onDecrement: { stepTimerMinutes(to: minutes - 1) },
+                onIncrement: { stepTimerMinutes(to: minutes + 1) }
             )
             clearButton(shown: minutes > 0)
         }
@@ -298,16 +315,28 @@ struct DayEditPopover: View {
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.borderless)
         .disabled(!enabled)
         .accessibilityLabel(label)
         .accessibilityIdentifier(identifier)
+    }
+
+    private func stepCounter(to next: Int) {
+        displayedValue = Double(max(0, next))
+        onSetCounter(Double(max(0, next)))
+    }
+
+    private func stepTimerMinutes(to minutes: Int) {
+        let clamped = max(0, minutes)
+        displayedValue = TimeInterval(clamped) * 60
+        onSetTimerSeconds(TimeInterval(clamped) * 60)
     }
 
     @ViewBuilder
     private func clearButton(shown: Bool) -> some View {
         if shown {
             Button(role: .destructive) {
+                displayedValue = 0
                 onClear()
                 dismiss()
             } label: {
@@ -400,6 +429,7 @@ struct DayEditPopover: View {
 
     /// Only the note draft is local state — see the type comment.
     private func seedLocalState() {
+        displayedValue = currentValue
         noteText = currentNote ?? ""
         committedNote = currentNote
         isNoteExpanded = currentNote != nil

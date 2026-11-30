@@ -8,6 +8,7 @@ import Foundation
 ///
 /// - Binary and negative habits: 0 or 1.
 /// - Counter and timer habits: `achieved / target`, capped at 1.
+///   An unlimited counter (`target <= 0`) is 1 after any check-in.
 public enum DailyValue {
     public static func compute(for habit: Habit, completionsOnDay: [Completion]) -> Double {
         let withValue = completionsOnDay.filter { $0.value > 0 }
@@ -15,8 +16,10 @@ public enum DailyValue {
         case .binary:
             return withValue.isEmpty ? 0.0 : 1.0
         case .counter(let target):
-            guard target > 0 else { return 0.0 }
             let achieved = withValue.reduce(0.0) { $0 + $1.value }
+            if target <= 0 {
+                return achieved > 0 ? 1.0 : 0.0
+            }
             return min(1.0, achieved / target)
         case .timer(let targetSeconds):
             guard targetSeconds > 0 else { return 0.0 }

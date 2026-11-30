@@ -33,11 +33,13 @@ struct CounterQuickLogView: View {
             .accessibilityLabel(String(localized: "Decrement"))
 
             VStack(spacing: 2) {
+                Text("Today")
+                    .kadoEyebrow()
                 Text("\(Int(todayValue))")
                     .font(.system(size: 36, weight: .bold, design: .rounded))
                     .monospacedDigit()
                     .foregroundStyle(targetReached ? Color.accentColor : Color.primary)
-                    .accessibilityIdentifier(AccessibilityID.HabitDetail.quickLogValue)
+                    .accessibilityIdentifier("habitDetail.quickLog.value")
                 if !unlimited {
                     Text(String(localized: "of \(Int(target))"))
                         .font(.caption)
@@ -57,7 +59,7 @@ struct CounterQuickLogView: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(String(localized: "Increment"))
-            .accessibilityIdentifier(AccessibilityID.HabitDetail.quickLogIncrement)
+            .accessibilityIdentifier("habitDetail.quickLog.increment")
         }
         .padding()
         .background(

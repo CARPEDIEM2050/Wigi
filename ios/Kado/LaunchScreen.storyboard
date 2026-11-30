@@ -15,19 +15,19 @@
                         <rect key="frame" x="0.0" y="0.0" width="402" height="874"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
-                            <imageView opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleAspectFit" image="LaunchMark" translatesAutoresizingMaskIntoConstraints="NO" id="mark-view">
-                                <rect key="frame" x="121" y="357" width="160" height="160"/>
+                            <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="LaunchMark" translatesAutoresizingMaskIntoConstraints="NO" id="mark-image">
+                                <rect key="frame" x="81" y="397" width="240" height="80"/>
                                 <constraints>
-                                    <constraint firstAttribute="width" constant="160" id="width"/>
-                                    <constraint firstAttribute="height" constant="160" id="height"/>
+                                    <constraint firstAttribute="width" constant="240" id="mark-w"/>
+                                    <constraint firstAttribute="height" constant="80" id="mark-h"/>
                                 </constraints>
                             </imageView>
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="Bcu-3y-fUS"/>
                         <color key="backgroundColor" name="LaunchBackground"/>
                         <constraints>
-                            <constraint firstItem="mark-view" firstAttribute="centerX" secondItem="Ze5-6b-2t3" secondAttribute="centerX" id="centerX"/>
-                            <constraint firstItem="mark-view" firstAttribute="centerY" secondItem="Ze5-6b-2t3" secondAttribute="centerY" id="centerY"/>
+                            <constraint firstItem="mark-image" firstAttribute="centerX" secondItem="Ze5-6b-2t3" secondAttribute="centerX" id="centerX"/>
+                            <constraint firstItem="mark-image" firstAttribute="centerY" secondItem="Ze5-6b-2t3" secondAttribute="centerY" id="centerY"/>
                         </constraints>
                     </view>
                 </viewController>
@@ -37,7 +37,7 @@
         </scene>
     </scenes>
     <resources>
-        <image name="LaunchMark" width="160" height="160"/>
+        <image name="LaunchMark" width="240" height="80"/>
         <namedColor name="LaunchBackground">
             <color red="0.984" green="0.973" blue="0.949" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </namedColor>

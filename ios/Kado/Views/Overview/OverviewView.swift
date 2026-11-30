@@ -48,6 +48,10 @@ struct OverviewView: View {
                 .navigationTitle("Overview")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
+                    ToolbarItem(placement: .principal) {
+                        Text("Overview")
+                            .kadoInlineTitle()
+                    }
                     if !records.isEmpty {
                         ToolbarItem(placement: .primaryAction) {
                             Button {

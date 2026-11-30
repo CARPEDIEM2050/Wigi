@@ -182,14 +182,15 @@ struct MonthlyCalendarView<PopoverContent: View>: View {
                             lineWidth: 2
                         )
                 )
-            VStack(spacing: 1) {
-                Text("\(dayNumber)")
-                    .font(.caption.weight(state == .completed ? .bold : .regular))
-                    .foregroundStyle(foreground(for: state))
+            Text("\(dayNumber)")
+                .font(.caption.weight(state == .completed ? .bold : .regular))
+                .foregroundStyle(foreground(for: state))
+            if hasNote(on: day) {
                 Circle()
                     .fill(Color.kadoForegroundSecondary)
                     .frame(width: 4, height: 4)
-                    .opacity(hasNote(on: day) ? 1 : 0)
+                    .frame(maxHeight: .infinity, alignment: .bottom)
+                    .padding(.bottom, 3)
             }
         }
         .contentShape(Rectangle())
@@ -198,12 +199,21 @@ struct MonthlyCalendarView<PopoverContent: View>: View {
         .accessibilityLabel(accessibilityLabel(for: day, state: state, isToday: isToday))
 
         if isInteractive {
-            visual
-                .accessibilityHint(Text("Double-tap to edit this day."))
-                .onTapGesture { selectedDay = day }
-                .popover(isPresented: popoverBinding(for: day)) {
-                    popoverContent(day)
-                }
+            // Button, not `onTapGesture`: a tap gesture on the same
+            // view as the popover swallows the popover's own buttons
+            // (the calendar lives in a ScrollView). Overview's cells
+            // already use this shape.
+            Button {
+                selectedDay = day
+            } label: {
+                visual
+            }
+            .buttonStyle(.plain)
+            .frame(maxWidth: .infinity)
+            .accessibilityHint(Text("Double-tap to edit this day."))
+            .popover(isPresented: popoverBinding(for: day), arrowEdge: .top) {
+                popoverContent(day)
+            }
         } else {
             visual
         }

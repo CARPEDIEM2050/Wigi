@@ -22,6 +22,12 @@ struct SettingsView: View {
             .background(Color.kadoBackground.ignoresSafeArea())
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text("Settings")
+                        .kadoInlineTitle()
+                }
+            }
         }
     }
 
