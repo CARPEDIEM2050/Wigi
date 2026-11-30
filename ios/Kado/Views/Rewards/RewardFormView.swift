@@ -13,12 +13,19 @@ struct RewardFormView: View {
     @State private var color: HabitColor = .orange
     @State private var icon: String = RewardIcon.default
     @State private var repeats: Bool = false
+    @State private var detail: String = ""
 
     var body: some View {
         NavigationStack {
             Form {
                 Section {
                     TextField(String(localized: "Reward name"), text: $name)
+                    TextField(
+                        String(localized: "Description"),
+                        text: $detail,
+                        axis: .vertical
+                    )
+                    .lineLimit(3...6)
                 }
                 .listRowBackground(Color.kadoBackgroundSecondary)
 
@@ -66,6 +73,7 @@ struct RewardFormView: View {
                     color = editing.color
                     icon = RewardIcon.display(editing.icon)
                     repeats = editing.repeats
+                    detail = editing.detail
                 }
             }
         }
@@ -73,6 +81,7 @@ struct RewardFormView: View {
 
     private func save() {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedDetail = detail.trimmingCharacters(in: .whitespacesAndNewlines)
         let clamped = min(CoinLimits.maxAmount, max(CoinLimits.minAmount, price))
         guard !trimmed.isEmpty else { return }
         if let editing {
@@ -81,6 +90,7 @@ struct RewardFormView: View {
             editing.color = color
             editing.icon = icon
             editing.repeats = repeats
+            editing.detail = trimmedDetail
         } else {
             let maxOrder = ((try? modelContext.fetch(FetchDescriptor<RewardRecord>())) ?? [])
                 .map(\.sortOrder)
@@ -92,7 +102,8 @@ struct RewardFormView: View {
                     color: color,
                     price: clamped,
                     sortOrder: maxOrder + 1,
-                    repeats: repeats
+                    repeats: repeats,
+                    detail: trimmedDetail
                 )
             )
         }

@@ -2,9 +2,9 @@ import SwiftData
 import SwiftUI
 import KadoCore
 
-/// Claim sheet matched to the rewards mock: close at the top left,
-/// pencil at the top right, the reward's mark, then balance against
-/// price and a claim button.
+/// Claim sheet: close at the top left, edit and delete at the top
+/// right, the reward's mark, then balance against price and a claim
+/// button.
 struct ClaimRewardSheet: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
@@ -14,6 +14,7 @@ struct ClaimRewardSheet: View {
     let reward: RewardRecord
 
     @State private var editing = false
+    @State private var confirmingDelete = false
     @State private var toast: String?
 
     private var balance: Int {
@@ -22,6 +23,10 @@ struct ClaimRewardSheet: View {
 
     private var canClaim: Bool {
         balance >= reward.price && reward.price >= CoinLimits.minAmount
+    }
+
+    private var trimmedDetail: String {
+        reward.detail.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     private var progress: Double {
@@ -43,6 +48,13 @@ struct ClaimRewardSheet: View {
                 .foregroundStyle(Color.kadoForeground)
                 .multilineTextAlignment(.center)
                 .padding(.top, 16)
+            if !trimmedDetail.isEmpty {
+                Text(trimmedDetail)
+                    .font(.subheadline)
+                    .foregroundStyle(Color.kadoForegroundSecondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.top, 8)
+            }
             progressRow
                 .padding(.top, 22)
             progressBar
@@ -51,15 +63,25 @@ struct ClaimRewardSheet: View {
                 .padding(.top, 22)
         }
         .padding(.horizontal, 20)
-        .padding(.top, 4)
-        .padding(.bottom, 16)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .padding(.top, 16)
+        .padding(.bottom, 20)
+        .frame(maxWidth: .infinity, alignment: .top)
         .background(Color.kadoBackground.ignoresSafeArea())
-        .presentationDetents([.height(430)])
+        .presentationDetents([.height(trimmedDetail.isEmpty ? 360 : 400)])
         .presentationDragIndicator(.visible)
         .presentationBackground(Color.kadoBackground)
         .sheet(isPresented: $editing) {
             RewardFormView(editing: reward)
+        }
+        .confirmationDialog(
+            Text("Delete “\(reward.name)”?"),
+            isPresented: $confirmingDelete,
+            titleVisibility: .visible
+        ) {
+            Button(String(localized: "Delete"), role: .destructive) {
+                deleteReward()
+            }
+            Button(String(localized: "Cancel"), role: .cancel) {}
         }
         .alert(toast ?? "", isPresented: Binding(
             get: { toast != nil },
@@ -75,8 +97,13 @@ struct ClaimRewardSheet: View {
                 dismiss()
             }
             Spacer()
-            headerButton(systemName: "pencil", label: String(localized: "Edit")) {
-                editing = true
+            HStack(spacing: 12) {
+                headerButton(systemName: "pencil", label: String(localized: "Edit")) {
+                    editing = true
+                }
+                headerButton(systemName: "trash", label: String(localized: "Delete")) {
+                    confirmingDelete = true
+                }
             }
         }
     }
@@ -167,6 +194,12 @@ struct ClaimRewardSheet: View {
             in: RoundedRectangle(cornerRadius: 16, style: .continuous)
         )
         .disabled(!canClaim)
+    }
+
+    private func deleteReward() {
+        modelContext.delete(reward)
+        try? modelContext.save()
+        dismiss()
     }
 
     private func claim() {

@@ -3,7 +3,7 @@
     {
       "filename" : "LaunchMark.png",
       "idiom" : "universal",
-      "scale" : "1x"
+      "scale" : "3x"
     },
     {
       "appearances" : [
@@ -14,7 +14,7 @@
       ],
       "filename" : "LaunchMark-Dark.png",
       "idiom" : "universal",
-      "scale" : "1x"
+      "scale" : "3x"
     }
   ],
   "info" : {

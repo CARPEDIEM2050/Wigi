@@ -51,8 +51,16 @@ public extension Font {
 }
 
 public extension View {
+    /// Inline nav title in the same Fraunces Regular face as the habit
+    /// detail name, sized for the bar so it can sit centred next to
+    /// toolbar buttons without using the 34pt large title.
+    func kadoInlineTitle() -> some View {
+        kadoDisplay(size: 22)
+    }
+
     /// Kadō display-serif style — large titles, hero numbers, habit
     /// detail name.
+
     func kadoDisplay(size: CGFloat = 40, weight: Font.Weight = .regular) -> some View {
         self
             .font(.kado(weight == .regular ? .display : .displayBold, size: size))

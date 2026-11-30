@@ -80,8 +80,8 @@ final class LogValueSheetTests: KadoUITestCase {
         )
     }
 
-    /// The timer sheet from the detail's "Log a session", with minutes
-    /// typed over the target it prefills with.
+    /// The timer sheet from the Today row's menu, with minutes typed
+    /// over the target it prefills with.
     @MainActor
     func testTypingASessionLengthReplacesThePrefill() throws {
         let app = launchApp(devMode: true)
@@ -89,9 +89,10 @@ final class LogValueSheetTests: KadoUITestCase {
         tapTab(.today, in: app)
         waitForTodayRows(in: app)
         let habitID = try XCTUnwrap(openTimerHabitDetail(in: app))
+        popToToday(in: app)
         let row = AccessibilityID.Today.row(habitID)
 
-        app.buttons[AccessibilityID.HabitDetail.logSessionButton].tap()
+        openLogSheet(fromRow: row, in: app)
         let field = app.textFields[AccessibilityID.LogSheet.timerField]
         XCTAssertTrue(field.waitForExistence(timeout: 10), "The timer sheet never appeared.")
         XCTAssertEqual(

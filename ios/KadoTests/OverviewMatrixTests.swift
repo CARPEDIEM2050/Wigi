@@ -171,6 +171,47 @@ struct OverviewMatrixTests {
         #expect(values == [-1.0, -1.0, 1.0, 0.0, 0.0])
     }
 
+    @Test("Unlimited counter scores 1.0 after the first check-in")
+    func unlimitedCounterCompletesOnFirstLog() throws {
+        let habit = Habit(
+            name: "Stretch",
+            frequency: .daily,
+            type: .counter(target: 0),
+            createdAt: TestCalendar.day(-5)
+        )
+        let none = OverviewMatrix.compute(
+            habits: [habit],
+            completions: [],
+            days: days(offset: 0, count: 1),
+            today: today,
+            calendar: calendar,
+            frequencyEvaluator: frequencyEvaluator
+        )
+        let noneCell = try #require(none.first?.days.first)
+        if case .scored(let v) = noneCell {
+            #expect(v == 0)
+        } else {
+            Issue.record("Expected .scored(0), got \(noneCell)")
+        }
+
+        let once = OverviewMatrix.compute(
+            habits: [habit],
+            completions: [
+                Completion(habitID: habit.id, date: TestCalendar.day(0), value: 1)
+            ],
+            days: days(offset: 0, count: 1),
+            today: today,
+            calendar: calendar,
+            frequencyEvaluator: frequencyEvaluator
+        )
+        let onceCell = try #require(once.first?.days.first)
+        if case .scored(let v) = onceCell {
+            #expect(v == 1.0)
+        } else {
+            Issue.record("Expected .scored(1), got \(onceCell)")
+        }
+    }
+
     @Test("Counter habit scored cells use achieved/target fraction")
     func counterPartialValue() throws {
         let habit = Habit(

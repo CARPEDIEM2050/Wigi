@@ -26,7 +26,7 @@ final class TodaySplitLayoutTests: KadoUITestCase {
         // counter's detail has: the first row is a yes/no habit, and
         // Drink water is the seed's counter. Not by name — the row's own
         // name is a static text too.
-        let counterDetail = app.buttons[AccessibilityID.HabitDetail.quickLogIncrement]
+        let counterDetail = app.descendants(matching: .any)[AccessibilityID.HabitDetail.typeCounter]
         let water = row(named: "Drink water", in: app)
         XCTAssertFalse(
             counterDetail.exists,

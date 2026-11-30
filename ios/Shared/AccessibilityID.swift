@@ -146,16 +146,14 @@ enum AccessibilityID {
         static func calendarDay(_ day: Int) -> String {
             "habitDetail.calendar.day.\(day)"
         }
-        /// The `+` of the counter quick-log card. What a test looks for
-        /// to know it has pushed a *counter* habit's detail: the seeded
+        /// Type subtitle on the detail header. What a test looks for
+        /// to know it has pushed a counter / timer habit: the seeded
         /// Today rows are keyed by a `UUID` the seed draws fresh each
         /// run, so a test walks them and asks each screen what it is.
-        static let quickLogIncrement = "habitDetail.quickLog.increment"
-        /// The quick-log card's big number.
-        static let quickLogValue = "habitDetail.quickLog.value"
-        /// The timer habit's "Log a session" button — what a test looks
-        /// for to know it has pushed a *timer* habit's detail.
-        static let logSessionButton = "habitDetail.logSession"
+        static let typeCounter = "habitDetail.type.counter"
+        static let typeTimer = "habitDetail.type.timer"
+        /// Lifetime total metric card.
+        static let totalCard = "habitDetail.totalCard"
         /// One row of the History list, keyed by the completion's
         /// `UUID`: its date is localized, and the seed draws ids fresh
         /// each run, so a test matches on the prefix and reads the id

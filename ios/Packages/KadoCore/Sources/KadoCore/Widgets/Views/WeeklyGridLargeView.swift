@@ -199,41 +199,19 @@ struct WidgetMatrixCell: View {
     var body: some View {
         RoundedRectangle(cornerRadius: 4, style: .continuous)
             .fill(fill)
-            .overlay {
-                // Hollow = logged off-schedule. Same language the
-                // main app's `MatrixCell` uses, thinner border for
-                // the smaller cell.
-                if let borderOpacity = cell.borderOpacity {
-                    RoundedRectangle(cornerRadius: 4, style: .continuous)
-                        .strokeBorder(
-                            palette.matrixTint(color, amount: borderOpacity),
-                            lineWidth: 1.5
-                        )
-                } else if cell == .notDue {
-                    // The app's MatrixCell draws the same ring: it is
-                    // what tells a never-due day from a missed one
-                    // now that both fills are warm.
-                    RoundedRectangle(cornerRadius: 4, style: .continuous)
-                        .strokeBorder(palette.notDueRing, lineWidth: 1)
-                }
-            }
             .frame(height: size)
     }
 
-    /// Every fill goes through the palette. In full colour the scored
-    /// ramp is the hue mixed over the page in Oklab, like the app's
-    /// `MatrixCell`; under Tinted / Clear it has to be the hue at an
-    /// *alpha*, because alpha is all the tint keeps — an opaque mixed
-    /// colour would flatten into one solid block whatever its value.
-    /// `.notDue` is opaque paper in full colour and a wash under the
-    /// tint that stays below the scored ramp's 0.2 floor, so "never
-    /// due" stays tellable from "due and missed".
+    /// Same four looks as the app's `MatrixCell`: future, incomplete,
+    /// partial, complete. Off-schedule logs share the scored ramp.
     private var fill: Color {
         switch cell {
-        case .future: Color.clear
-        case .notDue: palette.notDueFill
-        case .scored: palette.matrixTint(color, amount: cell.colorOpacity ?? 0)
-        case .offSchedule: palette.matrixTint(color, amount: cell.offScheduleFillOpacity ?? 0)
+        case .future, .notDue:
+            Color.clear
+        case .scored(let value), .offSchedule(let value):
+            value <= 0
+                ? Color.clear
+                : palette.matrixTint(color, amount: cell.colorOpacity ?? 0.2)
         }
     }
 }

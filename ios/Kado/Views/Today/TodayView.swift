@@ -186,6 +186,10 @@ struct TodayView: View {
             .navigationTitle(Text("Today"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text("Today")
+                        .kadoInlineTitle()
+                }
                 ToolbarItem(placement: .primaryAction) {
                     Button {
                         sheet = .newHabit

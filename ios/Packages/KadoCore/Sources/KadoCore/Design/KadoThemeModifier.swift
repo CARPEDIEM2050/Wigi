@@ -41,8 +41,8 @@ public struct KadoThemeModifier: ViewModifier {
             nav.configureWithDefaultBackground()
             nav.titleTextAttributes = [
                 .foregroundColor: UIColor(Color.kadoForeground),
-                .font: UIFont(name: "Fraunces-Medium", size: 17)
-                    ?? UIFont.systemFont(ofSize: 17, weight: .semibold)
+                .font: UIFont(name: "Fraunces-Regular", size: 22)
+                    ?? UIFont.systemFont(ofSize: 22, weight: .regular)
             ]
             nav.largeTitleTextAttributes = [
                 .foregroundColor: UIColor(Color.kadoForeground),
