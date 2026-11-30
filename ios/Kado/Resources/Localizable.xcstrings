@@ -5758,7 +5758,18 @@
           }
         }
       },
-      "comment": "Button on the edit-reward form."
+      "comment": "Button on the claim-reward sheet."
+    },
+    "Ready to claim": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prête à récupérer"
+          }
+        }
+      },
+      "comment": "Status on the claim sheet when the balance covers the price."
     },
     "Claim this reward?": {
       "localizations": {
