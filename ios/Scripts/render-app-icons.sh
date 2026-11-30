@@ -6,8 +6,9 @@
 #   AppIconPreviews/…imageset  60pt @3x Light / Dark, for the picker
 #
 # The masters come from the Claude Design canvas linked in #114. The
-# default icon's Light and Dark PNGs are the shipped ones and are not
-# re-rendered; it only gains the shared Tinted master and a preview.
+# default icon (Light, Dark, Tinted, and its picker preview) is the
+# shipped WIGI wordmark and is not re-rendered. Alternates still take
+# the shared Tinted master.
 #
 # App Store icons must be opaque, so every PNG is flattened to RGB.
 # Needs rsvg-convert and ImageMagick (brew install librsvg imagemagick).
@@ -110,13 +111,10 @@ EOF
 mkdir -p "$PREVIEWS"
 group_json > "$PREVIEWS/Contents.json"
 
-# The default icon: shared Tinted master, plus its picker preview.
-render "$SRC/AppIcon-Tinted.svg" 1024 "$ASSETS/AppIcon.appiconset/AppIcon-Tinted.png"
+# Default icon artwork is already in the asset catalog.
 appiconset_json AppIcon > "$ASSETS/AppIcon.appiconset/Contents.json"
 set_dir="$PREVIEWS/AppIconPreviewKado.imageset"
 mkdir -p "$set_dir"
-render "$SRC/AppIconKado.svg" 180 "$set_dir/AppIconPreviewKado.png"
-render "$SRC/AppIconKado-Dark.svg" 180 "$set_dir/AppIconPreviewKado-Dark.png"
 imageset_json AppIconPreviewKado > "$set_dir/Contents.json"
 
 for name in "${ALTERNATES[@]}"; do

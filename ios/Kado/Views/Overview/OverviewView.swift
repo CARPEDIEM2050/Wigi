@@ -33,7 +33,6 @@ struct OverviewView: View {
 
     private static let cellSize: CGFloat = 36
     private static let cellSpacing: CGFloat = 6
-    private static let heatmapMinCell: CGFloat = 6
     private static let heatmapRowGap: CGFloat = 3
 
     struct CellSelection: Equatable {
@@ -180,10 +179,8 @@ struct OverviewView: View {
         return GeometryReader { geo in
             let contentWidth = max(0, geo.size.width - 32)
             let columns = heatmapColumnCount(days: days)
-            let cell = min(
-                12,
-                max(Self.heatmapMinCell, (contentWidth - CGFloat(max(0, columns - 1))) / CGFloat(max(1, columns)))
-            )
+            let gaps = CGFloat(max(0, columns - 1))
+            let cell = max(1, (contentWidth - gaps) / CGFloat(max(1, columns)))
             ScrollView(.vertical) {
                 VStack(alignment: .leading, spacing: 20) {
                     ForEach(rows, id: \.habit.id) { row in
