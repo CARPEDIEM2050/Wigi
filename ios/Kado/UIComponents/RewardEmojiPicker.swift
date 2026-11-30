@@ -1,10 +1,12 @@
 import SwiftUI
 import KadoCore
 
-/// Grid of gift-themed emoji, matching the habit icon picker layout
-/// so New Reward still reads as a Kadō form.
+/// Grid of gift-themed emoji. The selected cell fills with the reward
+/// color, the same way `HabitIconPicker` fills with the habit color.
 struct RewardEmojiPicker: View {
+    @Environment(\.habitTheme) private var habitTheme
     @Binding var selection: String
+    var tint: HabitColor
 
     private let columns = Array(
         repeating: GridItem(.flexible(minimum: 36), spacing: 10),
@@ -23,14 +25,9 @@ struct RewardEmojiPicker: View {
                         .frame(height: 40)
                         .background {
                             RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                .fill(selection == emoji ? Color.kadoAccentTint : Color.kadoHairline)
-                        }
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                .strokeBorder(
-                                    selection == emoji ? Color.kadoAccent : Color.clear,
-                                    lineWidth: 1.5
-                                )
+                                .fill(selection == emoji
+                                    ? tint.color(in: habitTheme)
+                                    : Color.kadoHairline)
                         }
                 }
                 .buttonStyle(.plain)
@@ -45,7 +42,7 @@ struct RewardEmojiPicker: View {
     @Previewable @State var emoji = RewardIcon.default
     return Form {
         Section("Icon") {
-            RewardEmojiPicker(selection: $emoji)
+            RewardEmojiPicker(selection: $emoji, tint: .orange)
         }
     }
 }

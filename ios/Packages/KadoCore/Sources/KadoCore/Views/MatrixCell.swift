@@ -4,7 +4,8 @@ import SwiftUI
 /// an amount derived from the day's value, mixed over the page in
 /// Oklab (`HabitColor.tint(_:)`) rather than composited at an opacity.
 /// Non-scored cells render neutral placeholders: a not-due day is the
-/// card paper inside a 1pt hairline ring, a future day is empty.
+/// card paper inside a 1pt hairline ring, a future day is a dimmed
+/// square that does not take taps.
 ///
 /// The ring is what keeps "never due" tellable from "due and missed"
 /// now that both are warm: the scored ramp's 0.2 floor is, for the
@@ -47,7 +48,7 @@ public struct MatrixCell: View {
                             color.tint(borderOpacity, in: habitTheme),
                             lineWidth: 2
                         )
-                } else if state == .notDue || state == .beforeStart {
+                } else if state == .notDue || state == .beforeStart || state == .future {
                     RoundedRectangle(cornerRadius: 6, style: .continuous)
                         .strokeBorder(Color.kadoHairline, lineWidth: 1)
                 }
@@ -58,7 +59,7 @@ public struct MatrixCell: View {
     private var fill: Color {
         switch state {
         case .future:
-            Color.clear
+            Color.kadoDivider
         case .notDue, .beforeStart:
             Color.kadoBackgroundSecondary
         case .scored:

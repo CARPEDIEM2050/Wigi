@@ -18,6 +18,7 @@ struct RewardsView: View {
     @State private var pane: Pane = .redeem
     @State private var showingNew = false
     @State private var editing: RewardRecord?
+    @State private var claiming: RewardRecord?
 
     private var book: CoinBookkeeper { CoinBookkeeper() }
 
@@ -59,44 +60,56 @@ struct RewardsView: View {
                 }
             }
             .sheet(isPresented: $showingNew) {
-                RewardFormView(balance: balance)
+                RewardFormView()
             }
             .sheet(item: $editing) { reward in
-                RewardFormView(editing: reward, balance: balance)
+                RewardFormView(editing: reward)
+            }
+            .sheet(item: $claiming) { reward in
+                ClaimRewardSheet(reward: reward)
             }
         }
     }
 
     private var coinsHeader: some View {
         Section {
-            Picker(String(localized: "Rewards"), selection: $pane) {
-                Text("Redeem").tag(Pane.redeem)
-                Text("Claimed").tag(Pane.claimed)
-            }
-            .pickerStyle(.segmented)
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 4, trailing: 16))
-
             HStack(spacing: 12) {
                 coinCard(
                     title: String(localized: "Coins"),
-                    value: "\(balance)"
+                    value: "\(balance)",
+                    showsCoin: true
                 )
                 coinCard(
                     title: String(localized: "Today"),
                     value: todayNet > 0 ? "+\(todayNet)" : "\(todayNet)"
                 )
             }
+            .listRowSeparator(.hidden)
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 4, trailing: 16))
+
+            Picker(String(localized: "Rewards"), selection: $pane) {
+                Text("Redeem").tag(Pane.redeem)
+                Text("Claimed").tag(Pane.claimed)
+            }
+            .pickerStyle(.segmented)
+            .listRowSeparator(.hidden)
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 8, trailing: 16))
         }
+        .listSectionSeparator(.hidden)
     }
 
-    private func coinCard(title: String, value: String) -> some View {
+    private func coinCard(title: String, value: String, showsCoin: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(title)
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(Color.kadoForegroundSecondary)
+            if showsCoin {
+                CoinMark(size: 15)
+                    .accessibilityLabel(Text(title))
+            } else {
+                Text(title)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(Color.kadoForegroundSecondary)
+            }
             Text(value)
                 .font(.title2.weight(.bold).monospacedDigit())
                 .foregroundStyle(Color.kadoForeground)
@@ -107,6 +120,8 @@ struct RewardsView: View {
             RoundedRectangle(cornerRadius: KadoRadius.card)
                 .fill(Color.kadoBackgroundSecondary)
         )
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(title), \(value)")
     }
 
     @ViewBuilder
@@ -117,20 +132,33 @@ struct RewardsView: View {
                     .foregroundStyle(Color.kadoForegroundSecondary)
             } else {
                 ForEach(redeemable) { reward in
-                    Button {
-                        editing = reward
-                    } label: {
-                        rewardRow(reward)
-                    }
-                    .buttonStyle(.plain)
-                    .swipeActions {
-                        Button(String(localized: "Edit")) { editing = reward }
-                        Button(String(localized: "Delete"), role: .destructive) {
-                            modelContext.delete(reward)
-                            try? modelContext.save()
+                    let ready = reward.price > 0 && balance >= reward.price
+                    rewardRow(reward)
+                        .listRowBackground(
+                            ready
+                                ? reward.color.tint(0.18, in: habitTheme)
+                                : Color.kadoBackgroundSecondary
+                        )
+                        .contentShape(Rectangle())
+                        .onTapGesture { claiming = reward }
+                        .draggable(reward.id.uuidString)
+                        .dropDestination(for: String.self) { items, _ in
+                            guard let raw = items.first else { return false }
+                            moveReward(raw, before: reward.id)
+                            return true
                         }
-                    }
+                        // First trailing action sits on the outer (right) edge.
+                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                            Button(String(localized: "Delete")) {
+                                modelContext.delete(reward)
+                                try? modelContext.save()
+                            }
+                            .tint(HabitColor.red.color(in: habitTheme))
+                            Button(String(localized: "Edit")) { editing = reward }
+                                .tint(Color.kadoAccent)
+                        }
                 }
+                .onMove(perform: moveRewards)
             }
         }
     }
@@ -158,6 +186,7 @@ struct RewardsView: View {
     }
 
     private func rewardRow(_ reward: RewardRecord) -> some View {
+        let ready = reward.price > 0 && balance >= reward.price
         let progress = reward.price > 0
             ? min(1, Double(balance) / Double(reward.price))
             : 1
@@ -167,21 +196,29 @@ struct RewardsView: View {
                     .font(.body.weight(.semibold))
                     .foregroundStyle(Color.kadoForeground)
                     .lineLimit(1)
-                Text(String(localized: "\(reward.price) coins"))
-                    .font(.caption.weight(.medium).monospacedDigit())
-                    .foregroundStyle(Color.kadoForegroundSecondary)
+                HStack(spacing: 4) {
+                    CoinMark()
+                    Text("\(reward.price)")
+                        .font(.caption.weight(.medium).monospacedDigit())
+                        .foregroundStyle(Color.kadoForegroundSecondary)
+                }
             }
             Spacer(minLength: 8)
             ZStack {
-                Circle()
-                    .stroke(Color.kadoHairline, lineWidth: 3)
-                Circle()
-                    .trim(from: 0, to: progress)
-                    .stroke(
-                        reward.color.color(in: habitTheme),
-                        style: StrokeStyle(lineWidth: 3, lineCap: .round)
-                    )
-                    .rotationEffect(.degrees(-90))
+                if ready {
+                    Circle()
+                        .fill(reward.color.color(in: habitTheme))
+                } else {
+                    Circle()
+                        .stroke(Color.kadoHairline, lineWidth: 3)
+                    Circle()
+                        .trim(from: 0, to: progress)
+                        .stroke(
+                            reward.color.color(in: habitTheme),
+                            style: StrokeStyle(lineWidth: 3, lineCap: .round)
+                        )
+                        .rotationEffect(.degrees(-90))
+                }
                 Text(RewardIcon.display(reward.icon))
                     .font(.title3)
             }
@@ -189,11 +226,34 @@ struct RewardsView: View {
             .accessibilityHidden(true)
         }
         .padding(.vertical, 4)
-        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityLabel(
             String(localized: "\(reward.name), \(reward.price) coins")
         )
+    }
+
+    private func moveRewards(from source: IndexSet, to destination: Int) {
+        var ordered = redeemable
+        ordered.move(fromOffsets: source, toOffset: destination)
+        applyOrder(ordered)
+    }
+
+    private func moveReward(_ draggedID: String, before targetID: UUID) {
+        guard let dragged = UUID(uuidString: draggedID) else { return }
+        var ordered = redeemable
+        guard let from = ordered.firstIndex(where: { $0.id == dragged }),
+              let to = ordered.firstIndex(where: { $0.id == targetID }),
+              from != to else { return }
+        let item = ordered.remove(at: from)
+        ordered.insert(item, at: to)
+        applyOrder(ordered)
+    }
+
+    private func applyOrder(_ ordered: [RewardRecord]) {
+        for (index, reward) in ordered.enumerated() {
+            reward.sortOrder = index
+        }
+        try? modelContext.save()
     }
 
     private func claimedRow(_ item: RedemptionRecord) -> some View {

@@ -178,7 +178,7 @@ struct MonthlyCalendarView<PopoverContent: View>: View {
                 .overlay(
                     RoundedRectangle(cornerRadius: 8)
                         .strokeBorder(
-                            isToday ? Color.accentColor : Color.clear,
+                            isToday ? todayRing(for: state) : Color.clear,
                             lineWidth: 2
                         )
                 )
@@ -264,6 +264,15 @@ struct MonthlyCalendarView<PopoverContent: View>: View {
     /// in the first place (issue #57).
     private func dayIsDue(_ day: Date) -> Bool {
         frequencyEvaluator.isDue(habit: habit, on: day, completions: completions)
+    }
+
+    /// Today's outline follows the habit color. On a completed cell the
+    /// fill is already that color, so the ring steps down to the same
+    /// hue's ink and stays visible.
+    private func todayRing(for state: CellState) -> Color {
+        state == .completed
+            ? habit.color.onTint(in: habitTheme)
+            : habit.color.color(in: habitTheme)
     }
 
     private func fill(for state: CellState) -> Color {
