@@ -223,8 +223,17 @@ struct OverviewView: View {
                         AccessibilityID.Overview.habitLabel(habit.id)
                     )
                 Spacer(minLength: 8)
-                if let m = metrics[habit.id] {
-                    MetricsChip(streak: m.streak, scorePercent: m.scorePercent)
+                HStack(spacing: 6) {
+                    HStack(spacing: 2) {
+                        CoinMark(size: 11)
+                        Text("\(habit.coins)")
+                    }
+                    .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                    .foregroundStyle(HabitColor.orange.color(in: habitTheme))
+                    .accessibilityLabel(String(localized: "\(habit.coins) coins"))
+                    if let m = metrics[habit.id] {
+                        MetricsChip(streak: m.streak, scorePercent: m.scorePercent)
+                    }
                 }
             }
         }
