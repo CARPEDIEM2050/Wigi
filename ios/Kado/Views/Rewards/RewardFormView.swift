@@ -30,15 +30,6 @@ struct RewardFormView: View {
                 .listRowBackground(Color.kadoBackgroundSecondary)
 
                 Section {
-                    HabitColorPicker(selection: $color)
-                    RewardEmojiPicker(selection: $icon, tint: color)
-                } header: {
-                    Text("Appearance")
-                        .foregroundStyle(Color.kadoForegroundSecondary)
-                }
-                .listRowBackground(Color.kadoBackgroundSecondary)
-
-                Section {
                     CoinAmountRow(value: $price)
                     Toggle(String(localized: "Repeatable"), isOn: $repeats)
                 } header: {
@@ -46,6 +37,15 @@ struct RewardFormView: View {
                         .foregroundStyle(Color.kadoForegroundSecondary)
                 } footer: {
                     Text("A repeatable reward stays in Redeem after you claim it.")
+                        .foregroundStyle(Color.kadoForegroundSecondary)
+                }
+                .listRowBackground(Color.kadoBackgroundSecondary)
+
+                Section {
+                    HabitColorPicker(selection: $color)
+                    RewardEmojiPicker(selection: $icon, tint: color)
+                } header: {
+                    Text("Appearance")
                         .foregroundStyle(Color.kadoForegroundSecondary)
                 }
                 .listRowBackground(Color.kadoBackgroundSecondary)
