@@ -84,6 +84,7 @@ struct RewardEmojiPicker: View {
     private func title(for category: RewardIcon.Category) -> String {
         switch category.id {
         case "smileys": String(localized: "Smileys")
+        case "people": String(localized: "People")
         case "food": String(localized: "Food & Drink")
         case "travel": String(localized: "Travel")
         case "activities": String(localized: "Activities")

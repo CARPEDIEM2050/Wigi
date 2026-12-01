@@ -62,26 +62,38 @@ struct RewardsView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-                    coinsHeader
-                    Picker(String(localized: "Rewards"), selection: $pane) {
-                        Text("Redeem").tag(Pane.redeem)
-                        Text("Claimed").tag(Pane.claimed)
+            VStack(alignment: .leading, spacing: 12) {
+                coinsHeader
+                Picker(String(localized: "Rewards"), selection: $pane) {
+                    Text("Redeem").tag(Pane.redeem)
+                    Text("Claimed").tag(Pane.claimed)
+                }
+                .pickerStyle(.segmented)
+                switch pane {
+                case .redeem:
+                    if redeemable.isEmpty {
+                        emptyMessage(String(localized: "No rewards yet"))
+                    } else {
+                        ScrollView {
+                            redeemGrid
+                                .padding(.bottom, 8)
+                        }
+                        .scrollDisabled(draggingID != nil)
                     }
-                    .pickerStyle(.segmented)
-                    switch pane {
-                    case .redeem:
-                        redeemGrid
-                    case .claimed:
-                        claimedGrid
+                case .claimed:
+                    if pool.isEmpty {
+                        emptyMessage(String(localized: "Claimed rewards land here."))
+                    } else {
+                        ScrollView {
+                            claimedGrid
+                                .padding(.bottom, 8)
+                        }
                     }
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
             }
-            .scrollDisabled(draggingID != nil)
-            .scrollContentBackground(.hidden)
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .background(Color.kadoBackground.ignoresSafeArea())
             .navigationTitle(String(localized: "Rewards"))
             .navigationBarTitleDisplayMode(.inline)
@@ -146,69 +158,66 @@ struct RewardsView: View {
         .accessibilityLabel("\(title), \(value)")
     }
 
+    private func emptyMessage(_ text: String) -> some View {
+        Text(text)
+            .foregroundStyle(Color.kadoForegroundSecondary)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+    }
+
     @ViewBuilder
     private var redeemGrid: some View {
-        if redeemable.isEmpty {
-            Text(String(localized: "No rewards yet"))
-                .foregroundStyle(Color.kadoForegroundSecondary)
-        } else {
-            let items = redeemableOrdered
-            LazyVGrid(
-                columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3),
-                spacing: 8
-            ) {
-                ForEach(items) { reward in
-                    redeemCell(reward)
-                }
+        let items = redeemableOrdered
+        LazyVGrid(
+            columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3),
+            spacing: 8
+        ) {
+            ForEach(items) { reward in
+                redeemCell(reward)
             }
-            .coordinateSpace(.named("rewardGrid"))
-            .onPreferenceChange(RewardCellFrameKey.self) { cellFrames = $0 }
-            .overlay {
-                if let draggingID,
-                   let reward = items.first(where: { $0.id == draggingID }) {
-                    rewardTile(reward)
-                        .frame(width: liftSize.width, height: liftSize.height)
-                        .scaleEffect(1.04)
-                        .shadow(color: .black.opacity(0.22), radius: 14, y: 8)
-                        .position(dragLocation)
-                        .animation(nil, value: dragLocation)
-                        .allowsHitTesting(false)
-                }
-            }
-            .animation(
-                .interactiveSpring(response: 0.32, dampingFraction: 0.82),
-                value: items.map(\.id)
-            )
-            .sensoryFeedback(.impact(flexibility: .solid, intensity: 0.65), trigger: draggingID)
-            .sensoryFeedback(.selection, trigger: dragOrder)
         }
+        .coordinateSpace(.named("rewardGrid"))
+        .onPreferenceChange(RewardCellFrameKey.self) { cellFrames = $0 }
+        .overlay {
+            if let draggingID,
+               let reward = items.first(where: { $0.id == draggingID }) {
+                rewardTile(reward)
+                    .frame(width: liftSize.width, height: liftSize.height)
+                    .scaleEffect(1.04)
+                    .shadow(color: .black.opacity(0.22), radius: 14, y: 8)
+                    .position(dragLocation)
+                    .animation(nil, value: dragLocation)
+                    .allowsHitTesting(false)
+            }
+        }
+        .animation(
+            .interactiveSpring(response: 0.32, dampingFraction: 0.82),
+            value: items.map(\.id)
+        )
+        .sensoryFeedback(.impact(flexibility: .solid, intensity: 0.65), trigger: draggingID)
+        .sensoryFeedback(.selection, trigger: dragOrder)
     }
 
     @ViewBuilder
     private var claimedGrid: some View {
-        if pool.isEmpty {
-            Text(String(localized: "Claimed rewards land here."))
-                .foregroundStyle(Color.kadoForegroundSecondary)
-        } else {
-            LazyVGrid(
-                columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3),
-                spacing: 8
-            ) {
-                ForEach(claimedGroups) { group in
-                    claimedTile(group)
-                        .contentShape(Rectangle())
-                        .onTapGesture { inspecting = group }
-                        .contextMenu {
-                            if let latest = group.items.first {
-                                Button {
-                                    _ = book.unclaim(latest, in: modelContext)
-                                    try? modelContext.save()
-                                } label: {
-                                    Label("Unclaim", systemImage: "arrow.uturn.backward")
-                                }
+        LazyVGrid(
+            columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3),
+            spacing: 8
+        ) {
+            ForEach(claimedGroups) { group in
+                claimedTile(group)
+                    .contentShape(Rectangle())
+                    .onTapGesture { inspecting = group }
+                    .contextMenu {
+                        if let latest = group.items.first {
+                            Button {
+                                _ = book.unclaim(latest, in: modelContext)
+                                try? modelContext.save()
+                            } label: {
+                                Label("Unclaim", systemImage: "arrow.uturn.backward")
                             }
                         }
-                }
+                    }
             }
         }
     }

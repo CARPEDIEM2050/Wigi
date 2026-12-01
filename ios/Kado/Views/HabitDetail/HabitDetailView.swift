@@ -302,6 +302,7 @@ struct HabitDetailView: View {
                 Label(frequencyLabel, systemImage: frequencyIcon)
                 Label(typeLabel, systemImage: typeIcon)
                     .accessibilityIdentifier(typeAccessibilityID)
+                Label(String(localized: "\(habit.coins) coins"), systemImage: "centsign.circle")
             }
             .font(.subheadline)
             .foregroundStyle(Color.kadoForegroundSecondary)

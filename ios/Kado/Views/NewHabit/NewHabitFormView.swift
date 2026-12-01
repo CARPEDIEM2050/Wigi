@@ -22,11 +22,11 @@ struct NewHabitFormView: View {
         NavigationStack {
             Form {
                 nameSection
-                appearanceSection
                 coinsSection
                 frequencySection
                 typeSection
                 reminderSection
+                appearanceSection
             }
             .scrollContentBackground(.hidden)
             .background(Color.kadoBackground.ignoresSafeArea())
@@ -46,11 +46,6 @@ struct NewHabitFormView: View {
                 }
             }
             .sensoryFeedback(.success, trigger: saveTick)
-            // Focused on appear so a real user starts typing straight
-            // away — except under the screenshot run, where the
-            // keyboard would cover the half of the form the shot is
-            // about. See `UITestSupport.suppressesNameAutoFocus`.
-            .onAppear { nameFocused = !UITestSupport.suppressesNameAutoFocus }
             .alert(
                 String(localized: "Notifications are disabled"),
                 isPresented: $showingPermissionDeniedAlert

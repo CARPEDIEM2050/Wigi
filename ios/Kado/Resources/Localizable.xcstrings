@@ -1002,6 +1002,23 @@
         }
       }
     },
+    "People" : {
+      "comment" : "Reward emoji picker category.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "People"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personnes"
+          }
+        }
+      }
+    },
     "Objects" : {
       "comment" : "Reward emoji picker category.",
       "localizations" : {

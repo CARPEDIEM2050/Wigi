@@ -11,6 +11,6 @@ struct HabitIconTests {
 
     @Test("Curated list has at least 20 entries")
     func minimumSize() {
-        #expect(HabitIcon.curated.count >= 20)
+        #expect(HabitIcon.curated.count >= 80)
     }
 }
