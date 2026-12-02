@@ -113,6 +113,7 @@ extension FrequencyEvaluating {
         completions: [Completion],
         calendar: Calendar
     ) -> Bool {
+        if case .anytime = habit.frequency { return true }
         if isDue(habit: habit, on: date, completions: completions) { return true }
         if case .negative = habit.type { return false }
         return completions.contains { completion in

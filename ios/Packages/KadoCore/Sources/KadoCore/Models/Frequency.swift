@@ -10,9 +10,20 @@ nonisolated public enum Frequency: Hashable, Codable, Sendable {
     case daysPerWeek(Int)
     case specificDays(Set<Weekday>)
     case everyNDays(Int)
+    /// No calendar cadence. Always available to log; never due, so
+    /// empty days are not misses and streaks are not tracked.
+    case anytime
+
+    /// Whether this schedule has a notion of a run of due days.
+    public var tracksStreak: Bool {
+        switch self {
+        case .anytime: false
+        case .daily, .daysPerWeek, .specificDays, .everyNDays: true
+        }
+    }
 
     private enum Kind: String, Codable {
-        case daily, daysPerWeek, specificDays, everyNDays
+        case daily, daysPerWeek, specificDays, everyNDays, anytime
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -33,6 +44,8 @@ nonisolated public enum Frequency: Hashable, Codable, Sendable {
         case .everyNDays(let interval):
             try container.encode(Kind.everyNDays, forKey: .kind)
             try container.encode(interval, forKey: .interval)
+        case .anytime:
+            try container.encode(Kind.anytime, forKey: .kind)
         }
     }
 
@@ -49,6 +62,8 @@ nonisolated public enum Frequency: Hashable, Codable, Sendable {
             self = .specificDays(Set(rawValues.compactMap { Weekday(rawValue: $0) }))
         case .everyNDays:
             self = .everyNDays(try container.decode(Int.self, forKey: .interval))
+        case .anytime:
+            self = .anytime
         }
     }
 }

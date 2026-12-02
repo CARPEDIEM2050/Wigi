@@ -12,6 +12,7 @@ struct FrequencyCodingTests {
             .daysPerWeek(3),
             .specificDays([.monday, .wednesday, .friday]),
             .everyNDays(7),
+            .anytime,
         ]
         for value in cases {
             let data = try JSONEncoder().encode(value)
@@ -30,6 +31,7 @@ struct FrequencyCodingTests {
             (.daysPerWeek(3), #"{"count":3,"kind":"daysPerWeek"}"#),
             (.specificDays([.monday, .friday]), #"{"days":[2,6],"kind":"specificDays"}"#),
             (.everyNDays(7), #"{"interval":7,"kind":"everyNDays"}"#),
+            (.anytime, #"{"kind":"anytime"}"#),
         ]
         for (value, expected) in cases {
             let data = try encoder.encode(value)
@@ -45,6 +47,7 @@ struct FrequencyCodingTests {
             (#"{"kind":"daysPerWeek","count":3}"#, .daysPerWeek(3)),
             (#"{"kind":"specificDays","days":[2,6]}"#, .specificDays([.monday, .friday])),
             (#"{"kind":"everyNDays","interval":7}"#, .everyNDays(7)),
+            (#"{"kind":"anytime"}"#, .anytime),
         ]
         for (json, expected) in cases {
             let data = json.data(using: .utf8)!

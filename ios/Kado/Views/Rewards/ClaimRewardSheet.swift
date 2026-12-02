@@ -153,15 +153,10 @@ struct ClaimRewardSheet: View {
     }
 
     private var coinBadge: some View {
-        ZStack {
-            Circle()
-                .fill(claimGreen)
-            Image(systemName: "dollarsign")
-                .font(.system(size: 9, weight: .bold))
-                .foregroundStyle(Color.white)
-        }
-        .frame(width: 18, height: 18)
-        .accessibilityHidden(true)
+        Image(systemName: "centsign.circle.fill")
+            .font(.system(size: 16, weight: .semibold))
+            .foregroundStyle(reward.color.color(in: habitTheme))
+            .accessibilityHidden(true)
     }
 
     private var progressBar: some View {

@@ -189,6 +189,7 @@
       }
     },
     "%@, streak %lld" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -206,6 +207,7 @@
     },
     "%@, streak %lld, score %lld percent" : {
       "comment" : "VoiceOver value for a counter or timer Today row when the habit has a non-zero streak. First arg: today's progress (e.g. '3 of 8'). Second arg: streak length in days. Third arg: EMA score percent (0-100).",
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -741,6 +743,17 @@
         }
       }
     },
+    "30 days" : {
+      "comment" : "Coin report range picker: last thirty calendar days.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 jours"
+          }
+        }
+      }
+    },
     "A few times a week" : {
       "comment" : "Frequency picker option in the new-habit form, selects the 'N days per week' mode.",
       "localizations" : {
@@ -813,6 +826,28 @@
         }
       }
     },
+    "About %lld days" : {
+      "comment" : "Coin report runway estimate. Arg: days until the next reward.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Environ %lld jours"
+          }
+        }
+      }
+    },
+    "About 1 day" : {
+      "comment" : "Coin report runway when the next reward is about one day away.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Environ 1 jour"
+          }
+        }
+      }
+    },
     "About this score" : {
       "comment" : "Navigation title of the sheet that explains how the habit score is calculated, opened by tapping the Score card on habit detail.",
       "localizations" : {
@@ -826,6 +861,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "À propos de ce score"
+          }
+        }
+      }
+    },
+    "Activities" : {
+      "comment" : "Reward emoji picker category.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activities"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activités"
           }
         }
       }
@@ -916,6 +968,26 @@
         }
       }
     },
+    "Amount" : {
+
+    },
+    "any day" : {
+      "comment" : "Frequency phrase used in 'Fires on any day' for unscheduled habits.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "any day"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "n'importe quel jour"
+          }
+        }
+      }
+    },
     "App icon" : {
       "comment" : "Settings → Appearance section header: the Home Screen icon picker.",
       "extractionState" : "manual",
@@ -947,142 +1019,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apparence"
-          }
-        }
-      }
-    },
-    "Activities" : {
-      "comment" : "Reward emoji picker category.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Activities"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Activités"
-          }
-        }
-      }
-    },
-    "Food & Drink" : {
-      "comment" : "Reward emoji picker category.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Food & Drink"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nourriture"
-          }
-        }
-      }
-    },
-    "Nature" : {
-      "comment" : "Reward emoji picker category.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nature"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nature"
-          }
-        }
-      }
-    },
-    "People" : {
-      "comment" : "Reward emoji picker category.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "People"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Personnes"
-          }
-        }
-      }
-    },
-    "Objects" : {
-      "comment" : "Reward emoji picker category.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Objects"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Objets"
-          }
-        }
-      }
-    },
-    "Smileys" : {
-      "comment" : "Reward emoji picker category.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Smileys"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Smileys"
-          }
-        }
-      }
-    },
-    "Symbols" : {
-      "comment" : "Reward emoji picker category.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Symbols"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Symboles"
-          }
-        }
-      }
-    },
-    "Travel" : {
-      "comment" : "Reward emoji picker category.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Travel"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Voyage"
           }
         }
       }
@@ -1237,6 +1173,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Érable d'automne"
+          }
+        }
+      }
+    },
+    "Average %lld" : {
+      "comment" : "Coin report chart caption. Arg: mean of the plotted series over the selected range.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moyenne %lld"
           }
         }
       }
@@ -1503,12 +1450,34 @@
         }
       }
     },
+    "Coin report" : {
+      "comment" : "Navigation title of the coin activity page opened from the Rewards Coins card.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rapport des pièces"
+          }
+        }
+      }
+    },
     "Coins" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pièces"
+          }
+        }
+      }
+    },
+    "Coins you earn will show up here." : {
+      "comment" : "Empty copy on the coin report Days or Habits list when nothing moved coins in the selected range.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les pièces que tu gagnes apparaîtront ici."
           }
         }
       }
@@ -1981,6 +1950,28 @@
         }
       }
     },
+    "Earned" : {
+      "comment" : "Coin report summary column for coins added in the selected range.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gagné"
+          }
+        }
+      }
+    },
+    "Earned %lld, spent %lld, net %lld" : {
+      "comment" : "VoiceOver summary of the coin report totals. Args: earned, spent, net.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gagné %lld, dépensé %lld, net %lld"
+          }
+        }
+      }
+    },
     "Edit" : {
       "comment" : "Primary toolbar button on habit detail that opens the edit form.",
       "localizations" : {
@@ -2250,6 +2241,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Programmé %@"
+          }
+        }
+      }
+    },
+    "Food & Drink" : {
+      "comment" : "Reward emoji picker category.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Food & Drink"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nourriture"
           }
         }
       }
@@ -2909,6 +2917,17 @@
         }
       }
     },
+    "Keep logging to earn this" : {
+      "comment" : "Coin report runway when recent habit net is not positive, so a day count would be a guess.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue à noter pour l'obtenir"
+          }
+        }
+      }
+    },
     "Last export: %@" : {
       "comment" : "Footnote under the Export button. Arg: localized date and time of the most recent successful export.",
       "localizations" : {
@@ -3395,6 +3414,23 @@
         }
       }
     },
+    "Nature" : {
+      "comment" : "Reward emoji picker category.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nature"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nature"
+          }
+        }
+      }
+    },
     "Needs the Supporter pack" : {
       "comment" : "VoiceOver value on a locked habit colour theme or app icon in Settings.",
       "localizations" : {
@@ -3408,6 +3444,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nécessite le pack de soutien"
+          }
+        }
+      }
+    },
+    "Net" : {
+      "comment" : "Coin report summary column for earned minus spent in the selected range.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Net"
           }
         }
       }
@@ -3507,6 +3554,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mois suivant"
+          }
+        }
+      }
+    },
+    "Next reward" : {
+      "comment" : "Coin report card heading for the next outstanding reward and how long it may take.",
+      "extractionState" : "stale",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prochaine récompense"
           }
         }
       }
@@ -3615,6 +3674,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pas encore de récompenses"
+          }
+        }
+      }
+    },
+    "No specified date" : {
+      "comment" : "Frequency option for a habit with no calendar cadence.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No specified date"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans date précisée"
           }
         }
       }
@@ -3925,6 +4001,23 @@
         }
       }
     },
+    "Objects" : {
+      "comment" : "Reward emoji picker category.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objects"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objets"
+          }
+        }
+      }
+    },
     "of %lld" : {
       "comment" : "Caption under the counter quick-log's current value, and unit label beside the counter-log sheet's field (e.g. '3' 'of 8'). Argument is the daily target count.",
       "localizations" : {
@@ -4125,6 +4218,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Acheté"
+          }
+        }
+      }
+    },
+    "People" : {
+      "comment" : "Reward emoji picker category.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "People"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personnes"
           }
         }
       }
@@ -4796,6 +4906,17 @@
         }
       }
     },
+    "Shows earned and spent coins." : {
+      "comment" : "VoiceOver hint on the tappable Coins card on Rewards.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Montre les pièces gagnées et dépensées."
+          }
+        }
+      }
+    },
     "Shows how the score is calculated." : {
       "comment" : "VoiceOver hint on the tappable Score card on habit detail; announces that activating it reveals the explanation sheet.",
       "localizations" : {
@@ -4855,6 +4976,23 @@
         }
       }
     },
+    "Smileys" : {
+      "comment" : "Reward emoji picker category.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smileys"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smileys"
+          }
+        }
+      }
+    },
     "Speak the current streak, score, and today's status for a habit." : {
       "comment" : "Description of the GetHabitStatsIntent shown in the Shortcuts app.",
       "extractionState" : "stale",
@@ -4880,6 +5018,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jours précis"
+          }
+        }
+      }
+    },
+    "Spent" : {
+      "comment" : "Coin report summary column for coins spent or lost in the selected range.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dépensé"
           }
         }
       }
@@ -4920,6 +5069,7 @@
     },
     "Streak %lld" : {
       "comment" : "VoiceOver value when score is hidden.",
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -4931,6 +5081,7 @@
     },
     "Streak %lld, score %lld percent" : {
       "comment" : "VoiceOver value for a Today row when the habit has a non-zero streak. First arg: streak length in days. Second arg: EMA score percent (0-100).",
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -5011,6 +5162,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Balaie ou maintiens une habitude pour la désarchiver ou la supprimer."
+          }
+        }
+      }
+    },
+    "Symbols" : {
+      "comment" : "Reward emoji picker category.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Symbols"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Symboles"
           }
         }
       }
@@ -5472,7 +5640,6 @@
     },
     "This week" : {
       "comment" : "Large home widget header above the weekly grid.",
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -5703,6 +5870,7 @@
     },
     "Tracking since %@" : {
       "comment" : "Label shown in habit detail header when the effective tracking start date differs from the creation date. The argument is a formatted date.",
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -5714,6 +5882,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Suivi depuis le %@"
+          }
+        }
+      }
+    },
+    "Travel" : {
+      "comment" : "Reward emoji picker category.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Travel"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voyage"
           }
         }
       }
@@ -5947,7 +6132,15 @@
       }
     },
     "x%lld" : {
-
+      "comment" : "Claimed-reward tile badge when the same reward has been claimed more than once. Arg: claim count.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "x%lld"
+          }
+        }
+      }
     },
     "Yes / no" : {
       "comment" : "Habit type label for binary habits (done/not done, no intermediate state). Used in the new-habit picker and as the type subtitle on habit detail.",
@@ -5979,6 +6172,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hier"
+          }
+        }
+      }
+    },
+    "You can claim this now" : {
+      "comment" : "Coin report runway when the balance already covers the next reward.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu peux le récupérer maintenant"
           }
         }
       }

@@ -204,6 +204,8 @@ nonisolated public struct CSVBackupCoder: Sendable {
             return "specific_days:\(raw)"
         case .everyNDays(let interval):
             return "every_n_days:\(interval)"
+        case .anytime:
+            return "anytime"
         }
     }
 
@@ -256,6 +258,8 @@ nonisolated public struct CSVBackupCoder: Sendable {
         case "every_n_days":
             guard let payload, let interval = Int(payload) else { throw BackupError.invalidCSV }
             return .everyNDays(interval)
+        case "anytime":
+            return .anytime
         default:
             throw BackupError.invalidCSV
         }

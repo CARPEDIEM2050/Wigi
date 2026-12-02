@@ -16,6 +16,8 @@ public struct DefaultStreakCalculator: StreakCalculating {
         guard end >= startDay else { return 0 }
 
         switch habit.frequency {
+        case .anytime:
+            return 0
         case .daysPerWeek(let target):
             return currentDaysPerWeek(target: target, habit: habit, completions: completions, end: end, startDay: startDay)
         default:
@@ -32,6 +34,8 @@ public struct DefaultStreakCalculator: StreakCalculating {
         guard end >= startDay else { return 0 }
 
         switch habit.frequency {
+        case .anytime:
+            return 0
         case .daysPerWeek(let target):
             return bestDaysPerWeek(target: target, habit: habit, completions: completions, end: end, startDay: startDay)
         default:
@@ -130,26 +134,32 @@ public struct DefaultStreakCalculator: StreakCalculating {
         let filtered = completions.filter { $0.habitID == habit.id }
         guard let endWeek = calendar.dateInterval(of: .weekOfYear, for: end) else { return 0 }
 
-        var streak = 0
+        let currentWeekEnd = calendar.date(byAdding: .day, value: 6, to: endWeek.start)!
+        let currentCount = completionsInRange(
+            filtered, from: endWeek.start, through: currentWeekEnd
+        )
 
-        // Current week: grace. Counts +1 as "streak ends in the current week,"
-        // regardless of how many completions have landed.
-        streak += 1
-
+        var past = 0
         var weekStart = self.weekStart(-1, from: endWeek.start)
-
         while weekStart >= startDay ||
               calendar.dateInterval(of: .weekOfYear, for: startDay)!.start == weekStart {
             let weekEnd = calendar.date(byAdding: .day, value: 6, to: weekStart)!
             let count = completionsInRange(filtered, from: weekStart, through: weekEnd)
             if count >= target {
-                streak += 1
+                past += 1
             } else {
                 break
             }
             weekStart = self.weekStart(-1, from: weekStart)
         }
-        return streak
+
+        // Current week is grace so an unfinished week does not break
+        // a run — but an empty week with no past qualifying weeks
+        // must not invent a streak of 1.
+        if currentCount >= target || currentCount > 0 || past > 0 {
+            return past + 1
+        }
+        return 0
     }
 
     private func bestDaysPerWeek(
@@ -259,7 +269,7 @@ public struct DefaultStreakCalculator: StreakCalculating {
                 ),
                 calendar: calendar
             )
-        case .daysPerWeek:
+        case .daysPerWeek, .anytime:
             return false
         }
     }

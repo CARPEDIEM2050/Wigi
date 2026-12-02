@@ -42,7 +42,7 @@ final class NewHabitFormModel {
     private(set) var editingRecord: HabitRecord?
 
     enum FrequencyKind: Hashable, CaseIterable {
-        case daily, daysPerWeek, specificDays, everyNDays
+        case daily, daysPerWeek, specificDays, everyNDays, anytime
     }
 
     enum HabitTypeKind: Hashable, CaseIterable {
@@ -80,6 +80,8 @@ final class NewHabitFormModel {
         case .everyNDays(let n):
             self.frequencyKind = .everyNDays
             self.everyNDays = n
+        case .anytime:
+            self.frequencyKind = .anytime
         }
         switch record.type {
         case .binary:
@@ -119,6 +121,7 @@ final class NewHabitFormModel {
         case .daysPerWeek: .daysPerWeek(daysPerWeek)
         case .specificDays: .specificDays(specificDays)
         case .everyNDays: .everyNDays(everyNDays)
+        case .anytime: .anytime
         }
     }
 
@@ -138,6 +141,7 @@ final class NewHabitFormModel {
         case .daysPerWeek: guard (1...7).contains(daysPerWeek) else { return false }
         case .specificDays: guard !specificDays.isEmpty else { return false }
         case .everyNDays: guard everyNDays >= 1 else { return false }
+        case .anytime: break
         }
         switch typeKind {
         case .binary, .negative: break

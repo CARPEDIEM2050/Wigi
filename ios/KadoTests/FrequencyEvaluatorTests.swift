@@ -51,6 +51,19 @@ struct FrequencyEvaluatorTests {
         }
     }
 
+    @Test("Anytime is never due and always outstanding")
+    func anytimeNeverDueAlwaysOutstanding() {
+        let habit = makeHabit(.anytime, createdOffset: 0)
+        let day = TestCalendar.day(3)
+        #expect(!evaluator.isDue(habit: habit, on: day, completions: []))
+        #expect(evaluator.isOutstanding(habit: habit, on: day, completions: []))
+        #expect(
+            evaluator.isDueOrLogged(
+                habit: habit, on: day, completions: [], calendar: TestCalendar.utc
+            )
+        )
+    }
+
     // MARK: .specificDays
 
     @Test("Specific-days habit is due only on listed weekdays")

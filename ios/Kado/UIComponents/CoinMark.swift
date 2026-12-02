@@ -6,11 +6,12 @@ import KadoCore
 struct CoinMark: View {
     @Environment(\.habitTheme) private var habitTheme
     var size: CGFloat = 11
+    var tint: Color? = nil
 
     var body: some View {
         Image(systemName: "centsign.circle.fill")
             .font(.system(size: size, weight: .semibold))
-            .foregroundStyle(HabitColor.orange.color(in: habitTheme))
+            .foregroundStyle(tint ?? HabitColor.orange.color(in: habitTheme))
             .accessibilityHidden(true)
     }
 }

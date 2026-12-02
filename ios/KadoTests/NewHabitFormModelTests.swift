@@ -129,6 +129,9 @@ struct NewHabitFormModelTests {
         model.frequencyKind = .everyNDays
         model.everyNDays = 4
         #expect(model.frequency == .everyNDays(4))
+
+        model.frequencyKind = .anytime
+        #expect(model.frequency == .anytime)
     }
 
     @Test("type projection matches picked kind + params (timer minutes → seconds)")

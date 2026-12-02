@@ -167,8 +167,11 @@ struct HabitRowView: View {
 
     // MARK: - Metrics line
 
+    @ViewBuilder
     private var metricsLine: some View {
-        MetricsChip(streak: streak, scorePercent: scorePercent)
+        if WigiFeatures.showsScore {
+            MetricsChip(streak: streak, scorePercent: scorePercent)
+        }
     }
 
     // MARK: - Trailing control
@@ -418,22 +421,11 @@ struct HabitRowView: View {
         let progress = accessibilityProgressText
         if WigiFeatures.showsScore {
             if progress.isEmpty {
-                if streak > 0 {
-                    return String(localized: "Streak \(streak), score \(scorePercent) percent")
-                }
                 return String(localized: "Score \(scorePercent) percent")
-            }
-            if streak > 0 {
-                return String(localized: "\(progress), streak \(streak), score \(scorePercent) percent")
             }
             return String(localized: "\(progress), score \(scorePercent) percent")
         }
-        if progress.isEmpty {
-            return streak > 0 ? String(localized: "Streak \(streak)") : ""
-        }
-        return streak > 0
-            ? String(localized: "\(progress), streak \(streak)")
-            : progress
+        return progress
     }
 }
 

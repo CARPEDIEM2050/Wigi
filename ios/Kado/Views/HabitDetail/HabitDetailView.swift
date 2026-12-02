@@ -77,18 +77,6 @@ struct HabitDetailView: View {
         resolveRecord()
     }
 
-    private var trackingSinceLabel: String? {
-        let effective = habit.effectiveStart(completions: completions, calendar: calendar)
-        let createdDay = calendar.startOfDay(for: habit.createdAt)
-        let effectiveDay = calendar.startOfDay(for: effective)
-        guard effectiveDay != createdDay else { return nil }
-        let formatter = DateFormatter()
-        formatter.calendar = calendar
-        formatter.locale = calendar.locale ?? .current
-        formatter.dateStyle = .medium
-        return String(localized: "Tracking since \(formatter.string(from: effective))")
-    }
-
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
@@ -299,20 +287,15 @@ struct HabitDetailView: View {
             Text(habit.name)
                 .kadoDisplay(size: 34)
             HStack(spacing: 12) {
-                Label(frequencyLabel, systemImage: frequencyIcon)
-                Label(typeLabel, systemImage: typeIcon)
+                metaLabel(frequencyLabel, systemImage: frequencyIcon)
+                metaLabel(typeLabel, systemImage: typeIcon)
                     .accessibilityIdentifier(typeAccessibilityID)
-                Label(String(localized: "\(habit.coins) coins"), systemImage: "centsign.circle")
+                metaLabel(
+                    String(localized: "\(habit.coins) coins"),
+                    systemImage: "centsign.circle.fill"
+                )
             }
             .font(.subheadline)
-            .foregroundStyle(Color.kadoForegroundSecondary)
-
-            if let trackingSince = trackingSinceLabel {
-                Label(trackingSince, systemImage: "calendar")
-                    .font(.caption)
-                    .foregroundStyle(Color.kadoForegroundSecondary)
-                    .padding(.top, 2)
-            }
 
             if habit.archivedAt != nil {
                 Text("Archived")
@@ -348,17 +331,19 @@ struct HabitDetailView: View {
                     iconColor: habit.color.color(in: habitTheme)
                 )
             }
-            metricCard(
-                title: String(localized: "Streak"),
-                value: String(localized: "\(currentStreak) / best \(bestStreak)"),
-                systemImage: currentStreak > 1 ? "flame.fill" : "flame",
-                iconColor: HabitColor.orange.color(in: habitTheme)
-            )
-            .accessibilityIdentifier(
-                WigiFeatures.showsScore
-                    ? AccessibilityID.HabitDetail.streakCard
-                    : AccessibilityID.HabitDetail.scoreCard
-            )
+            if habit.frequency.tracksStreak {
+                metricCard(
+                    title: String(localized: "Streak"),
+                    value: String(localized: "\(currentStreak) / best \(bestStreak)"),
+                    systemImage: "flame.fill",
+                    iconColor: habit.color.color(in: habitTheme)
+                )
+                .accessibilityIdentifier(
+                    WigiFeatures.showsScore
+                        ? AccessibilityID.HabitDetail.streakCard
+                        : AccessibilityID.HabitDetail.scoreCard
+                )
+            }
         }
     }
 
@@ -452,6 +437,19 @@ struct HabitDetailView: View {
         streakCalculator.best(for: habit, completions: completions, asOf: today)
     }
 
+    private func metaLabel(_ title: String, systemImage: String) -> some View {
+        HStack(spacing: 4) {
+            Image(systemName: systemImage)
+                .font(.subheadline.weight(.semibold))
+                .symbolRenderingMode(.monochrome)
+                .foregroundStyle(habit.color.color(in: habitTheme))
+            Text(title)
+                .foregroundStyle(Color.kadoForegroundSecondary)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(title)
+    }
+
     private var frequencyLabel: String {
         switch habit.frequency {
         case .daily:
@@ -464,6 +462,8 @@ struct HabitDetailView: View {
             return labels.joined(separator: " · ")
         case .everyNDays(let n):
             return String(localized: "Every \(n) days")
+        case .anytime:
+            return String(localized: "No specified date")
         }
     }
 
@@ -473,6 +473,7 @@ struct HabitDetailView: View {
         case .daysPerWeek: "calendar.badge.clock"
         case .specificDays: "calendar.day.timeline.left"
         case .everyNDays: "clock.arrow.circlepath"
+        case .anytime: "infinity"
         }
     }
 
@@ -570,10 +571,10 @@ struct HabitDetailView: View {
 
     private var typeIcon: String {
         switch habit.type {
-        case .binary: "checkmark.circle"
-        case .counter: "number.circle"
-        case .timer: "timer"
-        case .negative: "hand.raised"
+        case .binary: "checkmark.circle.fill"
+        case .counter: "number.circle.fill"
+        case .timer: "timer.circle.fill"
+        case .negative: "hand.raised.fill"
         }
     }
 

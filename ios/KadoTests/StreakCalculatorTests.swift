@@ -47,6 +47,23 @@ struct StreakCalculatorTests {
         #expect(calc.best(for: h, completions: [], asOf: asOf) == 0)
     }
 
+    @Test(".daysPerWeek with no completions is 0, not a grace streak of 1")
+    func daysPerWeekEmptyIsZero() {
+        let h = habit(frequency: .daysPerWeek(4), createdAtOffset: -30)
+        let calc = calculator()
+        #expect(calc.current(for: h, completions: [], asOf: asOf) == 0)
+        #expect(calc.best(for: h, completions: [], asOf: asOf) == 0)
+    }
+
+    @Test(".anytime never tracks a streak")
+    func anytimeHasNoStreak() {
+        let h = habit(frequency: .anytime, createdAtOffset: -10)
+        let completions = (0...5).map { completion(for: h, dayOffset: -$0) }
+        let calc = calculator()
+        #expect(calc.current(for: h, completions: completions, asOf: asOf) == 0)
+        #expect(calc.best(for: h, completions: completions, asOf: asOf) == 0)
+    }
+
     @Test("Habit created today with no completion yields current 0 (grace not yet counted)")
     func createdTodayNoCompletion() {
         let h = habit(createdAtOffset: 0)

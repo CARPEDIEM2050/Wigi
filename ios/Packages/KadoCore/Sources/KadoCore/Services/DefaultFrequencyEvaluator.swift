@@ -70,6 +70,11 @@ public struct DefaultFrequencyEvaluator: FrequencyEvaluating {
                 calendar: calendar
             )
 
+        case .anytime:
+            // Never due (Overview empty days stay unscheduled) but
+            // still outstanding, so a reminder can fire any day.
+            return countingOwnDay
+
         case .daysPerWeek(let target):
             guard target > 0 else { return false }
             let windowStart = calendar.date(byAdding: .day, value: -6, to: day)!

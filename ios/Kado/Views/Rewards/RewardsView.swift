@@ -18,6 +18,7 @@ struct RewardsView: View {
 
     @State private var pane: Pane = .redeem
     @State private var showingNew = false
+    @State private var showingReport = false
     @State private var claiming: RewardRecord?
     @State private var inspecting: ClaimedGroup?
     @State private var draggingID: UUID?
@@ -98,6 +99,15 @@ struct RewardsView: View {
             .navigationTitle(String(localized: "Rewards"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        showingReport = true
+                    } label: {
+                        Image(systemName: "chart.xyaxis.line")
+                    }
+                    .accessibilityLabel(String(localized: "Coin report"))
+                    .accessibilityHint(Text("Shows earned and spent coins."))
+                }
                 ToolbarItem(placement: .principal) {
                     Text("Rewards")
                         .kadoInlineTitle()
@@ -110,6 +120,9 @@ struct RewardsView: View {
                     }
                     .accessibilityLabel(String(localized: "New reward"))
                 }
+            }
+            .navigationDestination(isPresented: $showingReport) {
+                CoinReportView()
             }
             .sheet(isPresented: $showingNew) {
                 RewardFormView()
@@ -234,10 +247,7 @@ struct RewardsView: View {
                 .foregroundStyle(Color.kadoForeground)
                 .lineLimit(1)
                 .frame(maxWidth: .infinity)
-            Text(String(localized: "\(reward.price) coins"))
-                .font(.caption2.weight(.medium).monospacedDigit())
-                .foregroundStyle(Color.kadoForegroundSecondary)
-                .lineLimit(1)
+            coinsCaption(reward.price, color: reward.color)
         }
         .padding(.vertical, 10)
         .padding(.horizontal, 4)
@@ -306,10 +316,7 @@ struct RewardsView: View {
                     .foregroundStyle(Color.kadoForeground)
                     .lineLimit(1)
                     .frame(maxWidth: .infinity)
-                Text(String(localized: "\(group.price) coins"))
-                    .font(.caption2.weight(.medium).monospacedDigit())
-                    .foregroundStyle(Color.kadoForegroundSecondary)
-                    .lineLimit(1)
+                coinsCaption(group.price, color: group.color)
             }
             .padding(.vertical, 10)
             .padding(.horizontal, 4)
@@ -332,6 +339,16 @@ struct RewardsView: View {
         .accessibilityElement(children: .combine)
         .accessibilityLabel(claimedAccessibilityLabel(group))
         .accessibilityHint(Text("Shows claim times. Long-press to unclaim the latest."))
+    }
+
+    private func coinsCaption(_ amount: Int, color: HabitColor) -> some View {
+        HStack(spacing: 3) {
+            CoinMark(size: 10, tint: color.color(in: habitTheme))
+            Text(String(localized: "\(amount) coins"))
+        }
+        .font(.caption2.weight(.medium).monospacedDigit())
+        .foregroundStyle(Color.kadoForegroundSecondary)
+        .lineLimit(1)
     }
 
     private func rewardBadge(

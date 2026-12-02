@@ -224,16 +224,20 @@ struct OverviewView: View {
                     )
                 Spacer(minLength: 8)
                 HStack(spacing: 6) {
+                    if let m = metrics[habit.id], habit.frequency.tracksStreak {
+                        MetricsChip(
+                            streak: m.streak,
+                            scorePercent: m.scorePercent,
+                            accent: habit.color.color(in: habitTheme)
+                        )
+                    }
                     HStack(spacing: 2) {
-                        CoinMark(size: 11)
+                        CoinMark(size: 11, tint: habit.color.color(in: habitTheme))
                         Text("\(habit.coins)")
                     }
                     .font(.system(size: 11, weight: .semibold, design: .monospaced))
-                    .foregroundStyle(HabitColor.orange.color(in: habitTheme))
+                    .foregroundStyle(habit.color.color(in: habitTheme))
                     .accessibilityLabel(String(localized: "\(habit.coins) coins"))
-                    if let m = metrics[habit.id] {
-                        MetricsChip(streak: m.streak, scorePercent: m.scorePercent)
-                    }
                 }
             }
         }

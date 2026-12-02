@@ -12,6 +12,7 @@ struct MetricsChip: View {
     @Environment(\.habitTheme) private var habitTheme
     let streak: Int
     let scorePercent: Int
+    var accent: Color? = nil
 
     var body: some View {
         HStack(spacing: 6) {
@@ -20,11 +21,11 @@ struct MetricsChip: View {
                 // gap is sized for body text and reads as loose at
                 // 11pt.
                 HStack(spacing: 2) {
-                    Image(systemName: streak > 1 ? "flame.fill" : "flame")
+                    Image(systemName: "flame.fill")
                     Text("\(streak)")
                 }
                 .font(.system(size: 11, weight: .semibold, design: .monospaced))
-                .foregroundStyle(HabitColor.orange.color(in: habitTheme))
+                .foregroundStyle(accent ?? HabitColor.orange.color(in: habitTheme))
             }
             if WigiFeatures.showsScore {
                 if streak > 0 {

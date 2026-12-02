@@ -98,10 +98,11 @@ struct NewHabitFormView: View {
                 Text("A few times a week").tag(NewHabitFormModel.FrequencyKind.daysPerWeek)
                 Text("Specific days").tag(NewHabitFormModel.FrequencyKind.specificDays)
                 Text("Every N days").tag(NewHabitFormModel.FrequencyKind.everyNDays)
+                Text("No specified date").tag(NewHabitFormModel.FrequencyKind.anytime)
             }
 
             switch model.frequencyKind {
-            case .daily:
+            case .daily, .anytime:
                 EmptyView()
             case .daysPerWeek:
                 Stepper(
@@ -198,6 +199,8 @@ struct NewHabitFormView: View {
             return ordered.filter(days.contains).map(\.localizedMedium).joined(separator: " · ")
         case .everyNDays(let n):
             return String(localized: "every \(n) days")
+        case .anytime:
+            return String(localized: "any day")
         }
     }
 
